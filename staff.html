@@ -460,7 +460,7 @@ body { margin: 16px; }
     const uniqueRole = role => new Set(active.filter(item => item.role === role).map(item => item.staff)).size;
     el('event-info').innerHTML = '<div class="row"><h3>'+escape(event.name)+'</h3><span class="tag">'+statusLabels[event.status]+'</span><div class="actions"><button data-edit-project="'+event.id+'">編輯</button><button data-delete-project="'+event.id+'" class="danger">刪除</button></div></div><p>'+date(event.start)+' '+event.start.slice(11)+' — '+(event.end.slice(0,10) !== event.start.slice(0,10) ? date(event.end)+' ' : '')+event.end.slice(11)+'（香港時間）</p><p class="small">'+escape(event.venue)+(event.bookingCode?' · 預訂編號：'+escape(event.bookingCode):' · 手動建立')+'</p>'+(isActive(event)?'':'<p class="small">此項目已歸檔，保留工時核對及薪金結算，不再接受新分派。</p>');
     el('event-metrics').innerHTML = metric('項目人手','球證 '+uniqueRole('球證')+'/'+event.refs+' · 紀錄台 '+uniqueRole('紀錄台')+'/'+event.table,'')+metric('待確認分派',active.filter(item => item.status === 'pending').length+' 筆','')+metric('預計人員成本',money(total),'');
-    el('assignments').innerHTML = rows.length ? rows.map(item => '<tr><td>'+escape(person(item.staff).name)+'<span class="small">'+escape(item.role)+'</span></td><td>'+item.start.slice(11)+'–'+item.end.slice(11)+'<span class="small">'+date(item.start)+(item.start.slice(0,10)!==item.end.slice(0,10)?' 至 '+date(item.end):'')+' · 休息 '+item.breakMinutes+' 分鐘</span></td><td class="num">'+hours(duration(item))+'</td><td class="num">'+money(item.rate)+'</td><td class="num">'+money(amount(item))+'</td><td><div class="actions"><button class="wa" data-whatsapp="'+item.id+'" '+(item.status==='declined' || !isActive(event)?'disabled':'')+'>WhatsApp 提醒</button><button data-edit-assignment="'+item.id+'" '+(item.verified?'disabled':'')+'>'+(item.verified?'已鎖定':'編輯')+'</button></div></td></tr>').join('') : '<tr><td colspan="6" class="empty">尚未分派人員。先建立人員檔案，再按「分派工作人員」。</td></tr>';
+    el('assignments').innerHTML = rows.length ? rows.map(item => '<tr><td>'+escape(person(item.staff).name)+'<span class="small">'+escape(item.role)+'</span></td><td>'+item.start.slice(11)+'–'+item.end.slice(11)+'<span class="small">'+date(item.start)+(item.start.slice(0,10)!==item.end.slice(0,10)?' 至 '+date(item.end):'')+' · 休息 '+item.breakMinutes+' 分鐘</span></td><td class="num">'+hours(duration(item))+'</td><td class="num">'+money(item.rate)+'</td><td class="num">'+money(amount(item))+'</td><td><div class="actions"><button class="wa" data-whatsapp="'+item.id+'" '+(item.status==='declined' || !isActive(event)?'disabled':'')+'>WhatsApp 提醒</button><button data-edit-assignment="'+item.id+'" '+((item.verified||item.payment)?'disabled':'')+'>'+((item.verified||item.payment)?'已鎖定':'編輯')+'</button></div></td></tr>').join('') : '<tr><td colspan="6" class="empty">尚未分派人員。先建立人員檔案，再按「分派工作人員」。</td></tr>';
     el('event-total').textContent = '此項目預計合計：'+money(total);
   }
   function renderStaff() {
@@ -574,7 +574,7 @@ body { margin: 16px; }
     const existing = editingAssignment ? task(editingAssignment) : null;
     const selected = project(selectedProject);
     if (!selected || (!existing && !isActive(selected))) { el('assignment-error').textContent = '項目已完成或取消，不能新增分派。'; return; }
-    if (existing?.verified) { el('assignment-error').textContent = '已核實的工作紀錄不可修改。'; return; }
+    if (existing?.verified || existing?.payment) { el('assignment-error').textContent = '已核實或已付款的工作紀錄不可修改。'; return; }
     const start = el('shift-start').value, end = el('shift-end').value, rest = Number(el('break').value), rateValue = Number(el('rate').value);
     if (!start || !end || !el('rate').value || !Number.isFinite(rateValue) || rateValue < 0 || rateValue > 100000 || !el('rate').validity.valid || !Number.isInteger(rest) || rest < 0 || (timestamp(end)-timestamp(start))/60000 <= rest) { el('assignment-error').textContent = '請檢查時間及時薪，休息分鐘須為非負整數並少於整段工時；跨午夜請選翌日日期。'; return; }
     const memberId = el('assignee').value;
@@ -634,6 +634,7 @@ body { margin: 16px; }
     const item = project(id);
     if (!item) return;
     const relatedAssignments = assignments.filter(a => a.project === id);
+    if (relatedAssignments.some(a => a.payment)) { flash('此項目包含已付款紀錄，不能刪除。'); return; }
     if (relatedAssignments.length > 0) {
       if (!confirm('此項目有 '+relatedAssignments.length+' 筆分派紀錄，確定要刪除嗎？')) return;
     } else {
