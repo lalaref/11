@@ -296,7 +296,7 @@ body { margin: 16px; }
         try { localStorage.setItem('sheetUrl',url); } catch {}
         await cloudLoadState();
       } else {
-        el('cloud-status').textContent = result.code === 'RATE_LIMITED' ? '登入嘗試過多，請五分鐘後再試。' : result.code === 'SETUP_REQUIRED' ? '後端尚未設定，請聯絡管理員。' : '密碼不正確，請重試。';
+        el('cloud-status').textContent = result.code === 'RATE_LIMITED' ? '登入嘗試過多，請五分鐘後再試。' : result.code === 'SETUP_REQUIRED' ? '後端尚未設定，請聯絡管理員。' : result.code === 'BUSY' ? '系統忙碌中，請稍候再按一次登入。' : '密碼不正確，請重試。';
       }
     } catch (error) { el('cloud-status').textContent = '登入失敗：'+error.message; }
     finally { el('login').disabled = false; }
