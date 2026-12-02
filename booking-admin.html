@@ -729,9 +729,18 @@
                         <textarea id="quote-notes" name="quoteNotes" placeholder="其他備註事項"></textarea>
                     </div>
 
-                    <div class="form-group">
-                        <label for="validity-days">報價有效期 (天)</label>
-                        <input type="number" id="validity-days" name="validityDays" value="30" min="1">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="validity-days">報價有效期 (天)</label>
+                            <input type="number" id="validity-days" name="validityDays" value="30" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="quote-language">PDF 語言 / Language</label>
+                            <select id="quote-language">
+                                <option value="zh" selected>中文</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-actions">
@@ -857,9 +866,18 @@
                         <textarea id="sq-notes" placeholder="其他備註事項"></textarea>
                     </div>
 
-                    <div class="form-group">
-                        <label for="sq-validity-days">報價有效期 (天)</label>
-                        <input type="number" id="sq-validity-days" value="30" min="1">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="sq-validity-days">報價有效期 (天)</label>
+                            <input type="number" id="sq-validity-days" value="30" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sq-language">PDF 語言 / Language</label>
+                            <select id="sq-language">
+                                <option value="zh" selected>中文</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="form-actions">
@@ -2651,12 +2669,87 @@ function doPost(e) {
         function previewQuotation() {
             const data = getQuotationData();
             if (!data) return;
-            
-            alert('報價單預覽\n\n' + 
-                  '報價單編號: ' + data.quoteNumber + '\n' +
-                  '客戶: ' + data.customerName + '\n' +
-                  '總金額: HKD $' + data.totalAmount + '\n\n' +
-                  '請點擊「匯出 PDF」生成完整報價單');
+            const en = document.getElementById('quote-language').value === 'en';
+            alert((en ? 'Quotation Preview\n\n' : '報價單預覽\n\n') + 
+                  (en ? 'Quotation No.: ' : '報價單編號: ') + data.quoteNumber + '\n' +
+                  (en ? 'Customer: ' : '客戶: ') + data.customerName + '\n' +
+                  (en ? 'Total: HKD $' : '總金額: HKD $') + data.totalAmount + '\n\n' +
+                  (en ? 'Click "Export PDF" to generate the full quotation' : '請點擊「匯出 PDF」生成完整報價單'));
+        }
+
+        function quotationLabels(lang) {
+            if (lang === 'en') return {
+                docTitle: 'QUOTATION',
+                quoteNo: 'Quotation No.:',
+                date: 'Date:',
+                billTo: 'Bill To:',
+                customerName: 'Customer Name:',
+                phone: 'Phone:',
+                email: 'Email:',
+                address: 'Address:',
+                project: 'Project:',
+                services: 'Services:',
+                thService: 'Service Description',
+                thQty: 'Referees',
+                thHours: 'Hours',
+                thPrice: 'Unit Price<br>(HKD/Hour)',
+                thSubtotal: 'Subtotal (HKD)',
+                calcNote: '* Subtotal = Referees × Hours × Unit Price',
+                subtotal: 'Subtotal:',
+                discount: 'Discount:',
+                total: 'Total:',
+                deposit: 'Deposit:',
+                balanceDue: 'Balance Due:',
+                paymentTerms: 'Payment Terms:',
+                notes: 'Notes:',
+                validUntil: 'This quotation is valid until:',
+                footerName: 'LaLaRef - Professional Basketball Referee Service',
+                footerTag: 'Professional Basketball Referee Service',
+                footerContact: 'Tel: +852 8482 8484 | Web: www.lalaref.com',
+                chopMid: 'HONG KONG',
+                chopService: 'Professional Basketball Referee Service',
+                filePrefix: 'LaLaRef_Quotation_',
+                sqThQty: 'Qty',
+                sqThPrice: 'Unit Price (HKD)',
+                sqThSubtotal: 'Subtotal (HKD)',
+                sqFilePrefix: 'LaLaRef_Quotation_'
+            };
+            return {
+                docTitle: '報價單 QUOTATION',
+                quoteNo: '報價單編號:',
+                date: '日期:',
+                billTo: '客戶資料 Bill To:',
+                customerName: '客戶名稱:',
+                phone: '聯絡電話:',
+                email: '電郵:',
+                address: '地址:',
+                project: '項目 Project:',
+                services: '服務項目 Services:',
+                thService: '服務名稱',
+                thQty: '球證/裁判數量',
+                thHours: '小時',
+                thPrice: '單價<br>(HKD/小時)',
+                thSubtotal: '小計 (HKD)',
+                calcNote: '* 小計 = 球證/裁判數量 × 小時 × 單價',
+                subtotal: '小計 Subtotal:',
+                discount: '折扣 Discount:',
+                total: '總金額 Total:',
+                deposit: '訂金 Deposit:',
+                balanceDue: '尾數 Balance Due:',
+                paymentTerms: '付款條款 Payment Terms:',
+                notes: '備註 Notes:',
+                validUntil: '此報價單有效期至 (Valid until):',
+                footerName: 'LaLaRef - 專業籃球球證/裁判服務',
+                footerTag: 'Professional Basketball Referee Service',
+                footerContact: '電話 Tel: +852 8482 8484 | 網站 Web: www.lalaref.com',
+                chopMid: '急單王',
+                chopService: '專業籃球球證/裁判服務',
+                filePrefix: 'LaLaRef_報價單_',
+                sqThQty: '數量',
+                sqThPrice: '單價 (HKD)',
+                sqThSubtotal: '小計 (HKD)',
+                sqFilePrefix: 'LaLaRef_簡易報價_'
+            };
         }
 
         function getQuotationData() {
@@ -2714,6 +2807,8 @@ function doPost(e) {
             
             if (!saveDocumentQuotation(data, 'quotation-message')) return;
             
+            const L = quotationLabels(document.getElementById('quote-language').value);
+            
             // Helper function to format money with thousand separators
             const formatMoney = (amount) => {
                 return parseFloat(amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -2767,38 +2862,38 @@ function doPost(e) {
                             ${logoBase64 ? `<img src="${logoBase64}" alt="LaLaRef Logo" style="width: 80px; height: 80px; object-fit: contain;">` : ''}
                             <div>
                                 <h1 style="color: #d4a574; font-size: 36px; margin: 0;">LaLaRef</h1>
-                                <h2 style="color: #5a4a3a; font-size: 24px; margin: 5px 0 0 0;">報價單 QUOTATION</h2>
+                                <h2 style="color: #5a4a3a; font-size: 24px; margin: 5px 0 0 0;">${L.docTitle}</h2>
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <div style="font-size: 14px; margin-bottom: 5px;"><strong>報價單編號:</strong> ${esc(data.quoteNumber)}</div>
-                            <div style="font-size: 14px;"><strong>日期:</strong> ${esc(data.quoteDate)}</div>
+                            <div style="font-size: 14px; margin-bottom: 5px;"><strong>${L.quoteNo}</strong> ${esc(data.quoteNumber)}</div>
+                            <div style="font-size: 14px;"><strong>${L.date}</strong> ${esc(data.quoteDate)}</div>
                         </div>
                     </div>
                     
                     <!-- Customer Info -->
                     <div style="margin-bottom: 30px;">
-                        <h3 style="color: #5a4a3a; font-size: 18px; margin-bottom: 10px;">客戶資料 Bill To:</h3>
+                        <h3 style="color: #5a4a3a; font-size: 18px; margin-bottom: 10px;">${L.billTo}</h3>
                         <div style="background: #f5e6d3; padding: 15px; border-radius: 10px;">
-                            <div style="margin-bottom: 5px;"><strong>客戶名稱:</strong> ${esc(data.customerName)}</div>
-                            <div style="margin-bottom: 5px;"><strong>聯絡電話:</strong> ${esc(data.customerPhone)}</div>
-                            ${data.customerEmail ? `<div style="margin-bottom: 5px;"><strong>電郵:</strong> ${esc(data.customerEmail)}</div>` : ''}
-                            ${data.customerAddress ? `<div style="white-space: pre-wrap;"><strong>地址:</strong> ${esc(data.customerAddress)}</div>` : ''}
-                            ${data.projectName || data.bookingCode ? `<div style="margin-top: 5px; white-space: pre-wrap;"><strong>項目 Project:</strong> ${esc(data.projectName || '')}${data.bookingCode ? ` (${esc(data.bookingCode)})` : ''}</div>` : ''}
+                            <div style="margin-bottom: 5px;"><strong>${L.customerName}</strong> ${esc(data.customerName)}</div>
+                            <div style="margin-bottom: 5px;"><strong>${L.phone}</strong> ${esc(data.customerPhone)}</div>
+                            ${data.customerEmail ? `<div style="margin-bottom: 5px;"><strong>${L.email}</strong> ${esc(data.customerEmail)}</div>` : ''}
+                            ${data.customerAddress ? `<div style="white-space: pre-wrap;"><strong>${L.address}</strong> ${esc(data.customerAddress)}</div>` : ''}
+                            ${data.projectName || data.bookingCode ? `<div style="margin-top: 5px; white-space: pre-wrap;"><strong>${L.project}</strong> ${esc(data.projectName || '')}${data.bookingCode ? ` (${esc(data.bookingCode)})` : ''}</div>` : ''}
                         </div>
                     </div>
                     
                     <!-- Services Table -->
                     <div style="margin-bottom: 30px;">
-                        <h3 style="color: #5a4a3a; font-size: 18px; margin-bottom: 10px;">服務項目 Services:</h3>
+                        <h3 style="color: #5a4a3a; font-size: 18px; margin-bottom: 10px;">${L.services}</h3>
                         <table style="width: 100%; border-collapse: collapse;">
                             <thead>
                                 <tr style="background: #d4a574; color: white;">
-                                    <th style="padding: 10px; text-align: left; border: 1px solid #c89860;">服務名稱</th>
-                                    <th style="padding: 10px; text-align: center; border: 1px solid #c89860; width: 70px;">球證/裁判數量</th>
-                                    <th style="padding: 10px; text-align: center; border: 1px solid #c89860; width: 70px;">小時</th>
-                                    <th style="padding: 10px; text-align: right; border: 1px solid #c89860; width: 90px;">單價<br>(HKD/小時)</th>
-                                    <th style="padding: 10px; text-align: right; border: 1px solid #c89860; width: 100px;">小計 (HKD)</th>
+                                    <th style="padding: 10px; text-align: left; border: 1px solid #c89860;">${L.thService}</th>
+                                    <th style="padding: 10px; text-align: center; border: 1px solid #c89860; width: 70px;">${L.thQty}</th>
+                                    <th style="padding: 10px; text-align: center; border: 1px solid #c89860; width: 70px;">${L.thHours}</th>
+                                    <th style="padding: 10px; text-align: right; border: 1px solid #c89860; width: 90px;">${L.thPrice}</th>
+                                    <th style="padding: 10px; text-align: right; border: 1px solid #c89860; width: 100px;">${L.thSubtotal}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -2817,7 +2912,7 @@ function doPost(e) {
                             </tbody>
                         </table>
                         <div style="margin-top: 8px; font-size: 12px; color: #666;">
-                            * 小計 = 球證/裁判數量 × 小時 × 單價
+                            ${L.calcNote}
                         </div>
                     </div>
                     
@@ -2826,25 +2921,25 @@ function doPost(e) {
                         <div style="display: flex; justify-content: flex-end;">
                             <div style="width: 300px;">
                                 <div style="display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #ddd;">
-                                    <span>小計 Subtotal:</span>
+                                    <span>${L.subtotal}</span>
                                     <span>HKD $${formatMoney(data.services.reduce((sum, s) => sum + parseFloat(s.subtotal), 0))}</span>
                                 </div>
                                 ${parseFloat(data.discount) > 0 ? `
                                     <div style="display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #ddd;">
-                                        <span>折扣 Discount:</span>
+                                        <span>${L.discount}</span>
                                         <span>HKD -$${formatMoney(data.discount)}</span>
                                     </div>
                                 ` : ''}
                                 <div style="display: flex; justify-content: space-between; padding: 12px; background: #d4a574; color: white; font-size: 18px; font-weight: bold;">
-                                    <span>總金額 Total:</span>
+                                    <span>${L.total}</span>
                                     <span>HKD $${formatMoney(data.totalAmount)}</span>
                                 </div>
                                 <div style="display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #ddd; margin-top: 10px;">
-                                    <span>訂金 Deposit:</span>
+                                    <span>${L.deposit}</span>
                                     <span>HKD ${parseFloat(data.deposit) > 0 ? '-' : ''}$${formatMoney(data.deposit)}</span>
                                 </div>
                                 <div style="display: flex; justify-content: space-between; padding: 10px; background: #f5e6d3; font-size: 16px; font-weight: bold; color: #5a4a3a;">
-                                    <span>尾數 Balance Due:</span>
+                                    <span>${L.balanceDue}</span>
                                     <span>HKD $${formatMoney(data.balanceDue)}</span>
                                 </div>
                             </div>
@@ -2854,7 +2949,7 @@ function doPost(e) {
                     <!-- Payment Terms -->
                     ${data.paymentTerms ? `
                         <div style="margin-bottom: 15px;">
-                            <h3 style="color: #5a4a3a; font-size: 14px; margin-bottom: 6px;">付款條款 Payment Terms:</h3>
+                            <h3 style="color: #5a4a3a; font-size: 14px; margin-bottom: 6px;">${L.paymentTerms}</h3>
                             <div style="background: #f5e6d3; padding: 10px; border-radius: 8px; white-space: pre-wrap; font-size: 11px; line-height: 1.4;">${esc(data.paymentTerms)}</div>
                         </div>
                     ` : ''}
@@ -2862,29 +2957,29 @@ function doPost(e) {
                     <!-- Notes -->
                     ${data.quoteNotes ? `
                         <div style="margin-bottom: 15px;">
-                            <h3 style="color: #5a4a3a; font-size: 14px; margin-bottom: 6px;">備註 Notes:</h3>
+                            <h3 style="color: #5a4a3a; font-size: 14px; margin-bottom: 6px;">${L.notes}</h3>
                             <div style="background: #f5e6d3; padding: 10px; border-radius: 8px; white-space: pre-wrap; font-size: 11px; line-height: 1.4;">${esc(data.quoteNotes)}</div>
                         </div>
                     ` : ''}
                     
                     <!-- Validity -->
                     <div style="margin-top: 15px; font-size: 10px; color: #666;">
-                        <div>此報價單有效期至 (Valid until): ${validUntil.toISOString().split('T')[0]}</div>
+                        <div>${L.validUntil} ${validUntil.toISOString().split('T')[0]}</div>
                     </div>
 
                     <!-- Footer + Chop on same row -->
                     <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; padding-top: 15px;">
                         <div style="text-align: center; font-size: 11px; color: #999; flex: 1;">
-                            <div style="margin-bottom: 5px;"><strong>LaLaRef - 專業籃球球證/裁判服務</strong></div>
-                            <div>Professional Basketball Referee Service</div>
-                            <div style="margin-top: 5px;">電話 Tel: +852 8482 8484 | 網站 Web: www.lalaref.com</div>
+                            <div style="margin-bottom: 5px;"><strong>${L.footerName}</strong></div>
+                            <div>${L.footerTag}</div>
+                            <div style="margin-top: 5px;">${L.footerContact}</div>
                         </div>
                         <div style="width: 90px; height: 90px; border: 3px solid #1a5276; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-8deg); opacity: 0.85; flex-shrink: 0;">
                             <div style="width: 78px; height: 78px; border: 1.5px solid #1a5276; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                                 <div style="font-size: 10px; font-weight: bold; color: #1a5276; font-family: Microsoft JhengHei, sans-serif; letter-spacing: 1px;">LaLaRef</div>
-                                <div style="font-size: 8px; font-weight: bold; color: #1a5276; font-family: Microsoft JhengHei, sans-serif; margin-top: 2px;">急單王</div>
+                                <div style="font-size: 8px; font-weight: bold; color: #1a5276; font-family: Microsoft JhengHei, sans-serif; margin-top: 2px;">${L.chopMid}</div>
                                 <div style="width: 30px; height: 1px; background: #1a5276; margin: 3px 0;"></div>
-                                <div style="font-size: 6px; font-weight: bold; color: #1a5276; font-family: Microsoft JhengHei, sans-serif;">專業籃球球證/裁判服務</div>
+                                <div style="font-size: 6px; font-weight: bold; color: #1a5276; font-family: Microsoft JhengHei, sans-serif;">${L.chopService}</div>
                             </div>
                         </div>
                     </div>
@@ -2937,7 +3032,7 @@ function doPost(e) {
                 }
                 
                 // Save PDF
-                pdf.save('LaLaRef_報價單_' + data.quoteNumber + '.pdf');
+                pdf.save(L.filePrefix + data.quoteNumber + '.pdf');
                 showMessage('quotation-message', 'PDF 已成功匯出', 'success');
                 
             } catch (error) {
@@ -3712,6 +3807,8 @@ LaLaRef 急單王
 
             if (!saveDocumentQuotation(data, 'simple-quotation-message')) return;
 
+            const L = quotationLabels(document.getElementById('sq-language').value);
+
             const formatMoney = (a) => parseFloat(a).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
             let logoBase64 = '';
@@ -3745,35 +3842,35 @@ LaLaRef 急單王
                             ${logoBase64 ? `<img src="${logoBase64}" alt="LaLaRef Logo" style="width:80px;height:80px;object-fit:contain;">` : ''}
                             <div>
                                 <h1 style="color:#d4a574;font-size:36px;margin:0;">LaLaRef</h1>
-                                <h2 style="color:#5a4a3a;font-size:24px;margin:5px 0 0 0;">報價單 QUOTATION</h2>
+                                <h2 style="color:#5a4a3a;font-size:24px;margin:5px 0 0 0;">${L.docTitle}</h2>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-size:14px;margin-bottom:5px;"><strong>報價單編號:</strong> ${esc(data.quoteNumber)}</div>
-                            <div style="font-size:14px;"><strong>日期:</strong> ${esc(data.quoteDate)}</div>
+                            <div style="font-size:14px;margin-bottom:5px;"><strong>${L.quoteNo}</strong> ${esc(data.quoteNumber)}</div>
+                            <div style="font-size:14px;"><strong>${L.date}</strong> ${esc(data.quoteDate)}</div>
                         </div>
                     </div>
 
                     <div style="margin-bottom:30px;">
-                        <h3 style="color:#5a4a3a;font-size:18px;margin-bottom:10px;">客戶資料 Bill To:</h3>
+                        <h3 style="color:#5a4a3a;font-size:18px;margin-bottom:10px;">${L.billTo}</h3>
                         <div style="background:#f5e6d3;padding:15px;border-radius:10px;">
-                            <div style="margin-bottom:5px;"><strong>客戶名稱:</strong> ${esc(data.customerName)}</div>
-                            <div style="margin-bottom:5px;"><strong>聯絡電話:</strong> ${esc(data.customerPhone)}</div>
-                            ${data.customerEmail ? `<div style="margin-bottom:5px;"><strong>電郵:</strong> ${esc(data.customerEmail)}</div>` : ''}
-                            ${data.customerAddress ? `<div style="white-space:pre-wrap;"><strong>地址:</strong> ${esc(data.customerAddress)}</div>` : ''}
-                            ${data.projectName || data.bookingCode ? `<div style="margin-top:5px;white-space:pre-wrap;"><strong>項目 Project:</strong> ${esc(data.projectName || '')}${data.bookingCode ? ` (${esc(data.bookingCode)})` : ''}</div>` : ''}
+                            <div style="margin-bottom:5px;"><strong>${L.customerName}</strong> ${esc(data.customerName)}</div>
+                            <div style="margin-bottom:5px;"><strong>${L.phone}</strong> ${esc(data.customerPhone)}</div>
+                            ${data.customerEmail ? `<div style="margin-bottom:5px;"><strong>${L.email}</strong> ${esc(data.customerEmail)}</div>` : ''}
+                            ${data.customerAddress ? `<div style="white-space:pre-wrap;"><strong>${L.address}</strong> ${esc(data.customerAddress)}</div>` : ''}
+                            ${data.projectName || data.bookingCode ? `<div style="margin-top:5px;white-space:pre-wrap;"><strong>${L.project}</strong> ${esc(data.projectName || '')}${data.bookingCode ? ` (${esc(data.bookingCode)})` : ''}</div>` : ''}
                         </div>
                     </div>
 
                     <div style="margin-bottom:30px;">
-                        <h3 style="color:#5a4a3a;font-size:18px;margin-bottom:10px;">服務項目 Services:</h3>
+                        <h3 style="color:#5a4a3a;font-size:18px;margin-bottom:10px;">${L.services}</h3>
                         <table style="width:100%;border-collapse:collapse;">
                             <thead>
                                 <tr style="background:#d4a574;color:white;">
-                                    <th style="padding:10px;text-align:left;border:1px solid #c89860;">服務名稱</th>
-                                    <th style="padding:10px;text-align:center;border:1px solid #c89860;width:80px;">數量</th>
-                                    <th style="padding:10px;text-align:right;border:1px solid #c89860;width:110px;">單價 (HKD)</th>
-                                    <th style="padding:10px;text-align:right;border:1px solid #c89860;width:110px;">小計 (HKD)</th>
+                                    <th style="padding:10px;text-align:left;border:1px solid #c89860;">${L.thService}</th>
+                                    <th style="padding:10px;text-align:center;border:1px solid #c89860;width:80px;">${L.sqThQty}</th>
+                                    <th style="padding:10px;text-align:right;border:1px solid #c89860;width:110px;">${L.sqThPrice}</th>
+                                    <th style="padding:10px;text-align:right;border:1px solid #c89860;width:110px;">${L.sqThSubtotal}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -3796,25 +3893,25 @@ LaLaRef 急單王
                         <div style="display:flex;justify-content:flex-end;">
                             <div style="width:300px;">
                                 <div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #ddd;">
-                                    <span>小計 Subtotal:</span>
+                                    <span>${L.subtotal}</span>
                                     <span>HKD $${formatMoney(data.services.reduce((sum, s) => sum + parseFloat(s.subtotal), 0))}</span>
                                 </div>
                                 ${parseFloat(data.discount) > 0 ? `
                                     <div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #ddd;">
-                                        <span>折扣 Discount:</span>
+                                        <span>${L.discount}</span>
                                         <span>HKD -$${formatMoney(data.discount)}</span>
                                     </div>
                                 ` : ''}
                                 <div style="display:flex;justify-content:space-between;padding:12px;background:#d4a574;color:white;font-size:18px;font-weight:bold;">
-                                    <span>總金額 Total:</span>
+                                    <span>${L.total}</span>
                                     <span>HKD $${formatMoney(data.totalAmount)}</span>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #ddd;margin-top:10px;">
-                                    <span>訂金 Deposit:</span>
+                                    <span>${L.deposit}</span>
                                     <span>HKD ${parseFloat(data.deposit) > 0 ? '-' : ''}$${formatMoney(data.deposit)}</span>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;padding:10px;background:#f5e6d3;font-size:16px;font-weight:bold;color:#5a4a3a;">
-                                    <span>尾數 Balance Due:</span>
+                                    <span>${L.balanceDue}</span>
                                     <span>HKD $${formatMoney(data.balanceDue)}</span>
                                 </div>
                             </div>
@@ -3823,34 +3920,34 @@ LaLaRef 急單王
 
                     ${data.paymentTerms ? `
                         <div style="margin-bottom:15px;">
-                            <h3 style="color:#5a4a3a;font-size:14px;margin-bottom:6px;">付款條款 Payment Terms:</h3>
+                            <h3 style="color:#5a4a3a;font-size:14px;margin-bottom:6px;">${L.paymentTerms}</h3>
                             <div style="background:#f5e6d3;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:11px;line-height:1.4;">${esc(data.paymentTerms)}</div>
                         </div>
                     ` : ''}
 
                     ${data.quoteNotes ? `
                         <div style="margin-bottom:15px;">
-                            <h3 style="color:#5a4a3a;font-size:14px;margin-bottom:6px;">備註 Notes:</h3>
+                            <h3 style="color:#5a4a3a;font-size:14px;margin-bottom:6px;">${L.notes}</h3>
                             <div style="background:#f5e6d3;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:11px;line-height:1.4;">${esc(data.quoteNotes)}</div>
                         </div>
                     ` : ''}
 
                     <div style="margin-top:15px;font-size:10px;color:#666;">
-                        <div>此報價單有效期至 (Valid until): ${validUntil.toISOString().split('T')[0]}</div>
+                        <div>${L.validUntil} ${validUntil.toISOString().split('T')[0]}</div>
                     </div>
 
                     <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;padding-top:15px;">
                         <div style="text-align:center;font-size:11px;color:#999;flex:1;">
-                            <div style="margin-bottom:5px;"><strong>LaLaRef - 專業籃球球證/裁判服務</strong></div>
-                            <div>Professional Basketball Referee Service</div>
-                            <div style="margin-top:5px;">電話 Tel: +852 8482 8484 | 網站 Web: www.lalaref.com</div>
+                            <div style="margin-bottom:5px;"><strong>${L.footerName}</strong></div>
+                            <div>${L.footerTag}</div>
+                            <div style="margin-top:5px;">${L.footerContact}</div>
                         </div>
                         <div style="width:90px;height:90px;border:3px solid #1a5276;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);opacity:0.85;flex-shrink:0;">
                             <div style="width:78px;height:78px;border:1.5px solid #1a5276;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
                                 <div style="font-size:10px;font-weight:bold;color:#1a5276;letter-spacing:1px;">LaLaRef</div>
-                                <div style="font-size:8px;font-weight:bold;color:#1a5276;margin-top:2px;">急單王</div>
+                                <div style="font-size:8px;font-weight:bold;color:#1a5276;margin-top:2px;">${L.chopMid}</div>
                                 <div style="width:30px;height:1px;background:#1a5276;margin:3px 0;"></div>
-                                <div style="font-size:6px;font-weight:bold;color:#1a5276;">專業籃球球證/裁判服務</div>
+                                <div style="font-size:6px;font-weight:bold;color:#1a5276;">${L.chopService}</div>
                             </div>
                         </div>
                     </div>
@@ -3879,7 +3976,7 @@ LaLaRef 急單王
                         heightLeft -= pageHeight;
                     }
                 }
-                pdf.save('LaLaRef_簡易報價_' + data.quoteNumber + '.pdf');
+                pdf.save(L.sqFilePrefix + data.quoteNumber + '.pdf');
                 showMessage('simple-quotation-message', 'PDF 已成功匯出', 'success');
             } catch (error) {
                 showMessage('simple-quotation-message', 'PDF 匯出失敗: ' + error.message, 'error');
