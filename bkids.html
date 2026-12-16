@@ -23,7 +23,7 @@ table{width:100%;border-collapse:collapse;background:#fff7}.court-zone table{min
 th{background:#bd824e;color:#fff;padding:10px;text-align:left;font-size:.78rem}td{padding:9px 10px;border-bottom:1px solid #cba77c44;font-size:.87rem;overflow-wrap:anywhere}tr:hover td{background:#fff6}
 table.st td,table.st th{text-align:center}table.st td:nth-child(2),table.st th:nth-child(2){text-align:left}
 .time{white-space:nowrap;color:#a5652f;font-weight:900}.court{display:inline-block;border-radius:8px;padding:2px 8px;font-weight:800;white-space:nowrap}.c1{background:#d9ecfa;color:#154e70}.c2{background:#d8efde;color:#1e6030}.c3{background:#f6d9d5;color:#7b2d24}.c4{background:#eadcf2;color:#5e2f73}
-.mname{font-weight:800}.vs{color:#9b8b79;padding:0 5px;font-weight:400}.stage{font-size:.74rem;border-radius:8px;padding:2px 7px;font-weight:800;white-space:nowrap}.result{color:#7c5800;text-align:center;white-space:nowrap;font-weight:900}
+.mname{font-weight:800}.tcode{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;background:#f3e1c6;color:#8a5520;font-family:monospace;font-size:.82em;font-weight:900;vertical-align:baseline}.vs{color:#9b8b79;padding:0 5px;font-weight:400}.stage{font-size:.74rem;border-radius:8px;padding:2px 7px;font-weight:800;white-space:nowrap}.result{color:#7c5800;text-align:center;white-space:nowrap;font-weight:900}
 .footer{margin-top:35px;background:#b97d47;color:#fff;padding:32px 20px;text-align:center}.footer a{color:#fff}
 .top{position:fixed;right:20px;bottom:85px;width:46px;height:46px;border:0;border-radius:50%;background:#bc8048;color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:0 5px 15px #0003;z-index:30}.wa{position:fixed;right:18px;bottom:20px;width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;text-decoration:none;font-weight:900;box-shadow:0 5px 15px #0003;z-index:30}
 .bk-outer{margin-top:18px;padding:14px 16px;background:rgba(255,255,255,.35);border-radius:14px}.bk-outer:first-child{margin-top:0}.bk-sub-label{font-size:.8em;font-weight:700;color:#9a8a7a;letter-spacing:.4px;margin-bottom:10px;padding:3px 10px;background:rgba(212,165,116,.12);border-radius:8px;display:inline-block}
@@ -268,7 +268,7 @@ function rows(divId,g){
 
 function resolve(t){
   let m=t.match(/^([A-Z0-9]+):([A-D])(\d)$/);
-  if(m){let d=DIV_MAP[m[1]];return{code:m[2]+m[3],name:d.groups[m[2]][+m[3]-1]}}
+  if(m){let d=DIV_MAP[m[1]],sc=m[2]+m[3];return{code:sc,shortCode:sc,name:d.groups[m[2]][+m[3]-1]}}
   m=t.match(/^([A-Z0-9]+):([A-D])R(\d)$/);
   if(m){
     let divId=m[1],g=m[2],i=+m[3]-1,lab=seedLabel(divId,g,i+1);
@@ -295,7 +295,7 @@ function poolStandings(divId,tier){
   const keys=F.filter(x=>x[3]===divId&&x[6].includes('D'+tier+'決賽')).map(x=>x[1]);
   const tokens=['A','B','C'].map(g=>divId+':'+g+'R'+tier);
   const done=keys.length>0&&keys.every(k=>played(k));
-  const list=tokens.map(tok=>{let p=resolve(tok);return{tok,name:p.pending?p.code:p.name,pending:!!p.pending,w:0,l:0,gf:0,ga:0}});
+  const list=tokens.map(tok=>{let p=resolve(tok);return{tok,shortCode:p.pending?'':(p.shortCode||''),name:p.pending?p.code:p.name,pending:!!p.pending,w:0,l:0,gf:0,ga:0}});
   const map=Object.fromEntries(list.map(x=>[x.tok,x]));
   keys.forEach(k=>{
     if(!played(k))return;
@@ -381,7 +381,7 @@ function render(){
 
   document.getElementById('filter-bar').innerHTML=[{id:'ALL',short:'全部組別'},...DIVS].map(d=>`<button type="button" class="filter-btn ${activeFilter===d.id?'active':''}" onclick="setFilter('${d.id}')">${d.short}</button>`).join('');
 
-  function tn(p){return p.pending?'<span class="pending-team" title="'+e(p.code)+'">'+e(p.code)+' · 待定</span>':e(p.name)}
+  function tn(p){return p.pending?'<span class="pending-team" title="'+e(p.code)+'">'+e(p.code)+' · 待定</span>':(p.shortCode?'<span class="tcode">'+e(p.shortCode)+'</span>':'')+e(p.name)}
   function matchHtml(x){
     let a=resolve(x[4]),b=resolve(x[5]),s=scores[x[1]]||{},ko=!x[6].includes('小組賽');
     return `<tr class="match ${admin?'editable':''}" data-key="${x[1]}"><td class="time">${x[0]}</td><td>#${x[1]}</td><td class="mname">${tn(a)} <span class="vs">vs</span> ${tn(b)}</td><td class="result">${scoreText(s)}</td><td><span class="stage" style="${stageStyle(x[6])}">${x[6]}</span>${ko&&!divPrelimDone(x[3])?'<span class="chk">待名次核對</span>':''}</td></tr>`;
@@ -405,16 +405,16 @@ function render(){
   // Standings
   document.getElementById('standings-body').innerHTML=DIVS.map(d=>{
     const gs=Object.keys(d.groups);
-    return `<h3 id="st-${d.id}"><span class="pill ${d.kind}">${d.name}</span><span class="age-tag">${d.age}</span></h3><div class="groups ${gs.length===1?'single':''}">${gs.map(g=>`<div class="group" data-div="${d.id}" data-group="${g}"><div class="group-title">${g} 組</div>${admin?'<div class="standing-admin-note">↕ 拖曳球隊可人工調整名次（所有裝置同步） <button type="button" onclick="resetStanding(\''+d.id+'\',\''+g+'\')">重設自動排名</button></div>':''}<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${rows(d.id,g).map((r,i)=>`<tr ${admin?'draggable="true" class="st-draggable"':''} data-code="${r.code}"><td>${admin?'<span class="drag-handle">☰</span> ':''}${i+1}</td><td>${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`;
+    return `<h3 id="st-${d.id}"><span class="pill ${d.kind}">${d.name}</span><span class="age-tag">${d.age}</span></h3><div class="groups ${gs.length===1?'single':''}">${gs.map(g=>`<div class="group" data-div="${d.id}" data-group="${g}"><div class="group-title">${g} 組</div>${admin?'<div class="standing-admin-note">↕ 拖曳球隊可人工調整名次（所有裝置同步） <button type="button" onclick="resetStanding(\''+d.id+'\',\''+g+'\')">重設自動排名</button></div>':''}<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${rows(d.id,g).map((r,i)=>`<tr ${admin?'draggable="true" class="st-draggable"':''} data-code="${r.code}"><td>${admin?'<span class="drag-handle">☰</span> ':''}${i+1}</td><td><span class="tcode">${r.shortCode}</span>${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`;
   }).join('');
 
   // Brackets
   function winnerName(key){let x=F_MAP[key],sc=scores[key];if(!x||!decided(sc))return '待決賽完成';return +sc.scoreA>+sc.scoreB?resolve(x[4]).name:resolve(x[5]).name}
-  function box(t){let p=resolve(t);return `<div class="bk-box" title="${e(p.name)}"><div class="bk-box-code">${e(p.code)}</div><div class="bk-box-desc">${e(p.name)}</div></div>`}
+  function box(t){let p=resolve(t);return `<div class="bk-box" title="${e(p.name)}"><div class="bk-box-code">${e(p.shortCode||p.code)}</div><div class="bk-box-desc">${e(p.name)}</div></div>`}
   function sf(key,label){let x=F_MAP[key],sc=scores[key]||{},w=played(key)?winnerName(key):'';return `<div style="height:118px;display:flex;align-items:center"><div class="bk-conn-h"></div><div class="bk-sf"><div class="bk-sf-lbl">${label} · ${key}</div><div class="bk-sf-sub">${played(key)?sc.scoreA+' – '+sc.scoreB:x[0]+' 開賽'}</div>${w?'<div class="bk-sf-winner">→ '+e(w)+'</div>':''}</div></div>`}
   function extraBar(ico,label,key){
     let x=F_MAP[key],a=resolve(x[4]),b=resolve(x[5]),sc=scores[key]||{},done=played(key),w=done?winnerName(key):'';
-    return `<div class="bk-extra"><span class="bk-extra-lbl">${ico} ${label} · #${key}（${x[0]}）</span><span class="bk-extra-team">${e(a.pending?a.code:a.name)}</span><span>vs</span><span class="bk-extra-team">${e(b.pending?b.code:b.name)}</span>${done?'<span class="bk-extra-score">'+sc.scoreA+' – '+sc.scoreB+'</span><span class="bk-extra-win">→ '+e(w)+'</span>':''}</div>`;
+    return `<div class="bk-extra"><span class="bk-extra-lbl">${ico} ${label} · #${key}（${x[0]}）</span><span class="bk-extra-team">${a.pending?e(a.code):(a.shortCode?'<span class="tcode">'+e(a.shortCode)+'</span>':'')+e(a.name)}</span><span>vs</span><span class="bk-extra-team">${b.pending?e(b.code):(b.shortCode?'<span class="tcode">'+e(b.shortCode)+'</span>':'')+e(b.name)}</span>${done?'<span class="bk-extra-score">'+sc.scoreA+' – '+sc.scoreB+'</span><span class="bk-extra-win">→ '+e(w)+'</span>':''}</div>`;
   }
   function cup(cls,title,s1,s2,fin,extras){
     let X1=F_MAP[s1],X2=F_MAP[s2],FX=F_MAP[fin],fs=scores[fin]||{};
@@ -424,9 +424,9 @@ function render(){
     let ps=poolStandings(divId,tier);
     let matchesHtml=ps.keys.map(k=>{
       let x=F_MAP[k],a=resolve(x[4]),b=resolve(x[5]),sc=scores[k]||{},done=played(k);
-      return `<div class="bk-pool-row"><span class="bk-pool-teams">#${k} (${x[0]}) · ${e(a.pending?a.code:a.name)} vs ${e(b.pending?b.code:b.name)}</span><span class="bk-pool-sc">${done?sc.scoreA+' – '+sc.scoreB:'未賽'}</span></div>`;
+      return `<div class="bk-pool-row"><span class="bk-pool-teams">#${k} (${x[0]}) · ${a.pending?e(a.code):(a.shortCode?'<span class="tcode">'+e(a.shortCode)+'</span>':'')+e(a.name)} vs ${b.pending?e(b.code):(b.shortCode?'<span class="tcode">'+e(b.shortCode)+'</span>':'')+e(b.name)}</span><span class="bk-pool-sc">${done?sc.scoreA+' – '+sc.scoreB:'未賽'}</span></div>`;
     }).join('');
-    let tblHtml=`<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${ps.list.map((r,i)=>`<tr><td>${i+1}</td><td>${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>`;
+    let tblHtml=`<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${ps.list.map((r,i)=>`<tr><td>${i+1}</td><td>${r.shortCode?'<span class="tcode">'+e(r.shortCode)+'</span>':''}${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>`;
     return `<div class="bk-outer ${cls}"><div class="bk-sub-label">${title}</div><div class="bk-pool"><div class="bk-pool-list">${matchesHtml}</div>${tblHtml}</div></div>`;
   }
   function directCard(cls,title,fin,bronze){
