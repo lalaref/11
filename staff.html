@@ -57,6 +57,8 @@ body { margin: 16px; }
 #lr-staff-preview .form-area { border:1px solid var(--lr-line); border-radius:10px; padding:16px; background:var(--lr-paper); margin:14px 0; }
 #lr-staff-preview .form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:14px 0; }
 #lr-staff-preview .form-grid.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#lr-staff-preview .shift-row { display:grid; grid-template-columns:1fr 1fr 140px auto; gap:12px; align-items:end; margin:10px 0; padding-top:10px; border-top:1px dashed var(--lr-line); }
+#lr-staff-preview .shift-row:first-child { border-top:0; padding-top:0; }
 #lr-staff-preview .note { background:var(--lr-soft); padding:12px 14px; border-radius:8px; font-size:12px; }
 #lr-staff-preview .footer { border-top:1px solid var(--lr-line); padding:12px 24px; color:var(--lr-muted); font-size:12px; }
 #lr-staff-preview .total { text-align:right; padding:14px 0; font-weight:500; font-variant-numeric:tabular-nums; }
@@ -66,7 +68,7 @@ body { margin: 16px; }
 #lr-staff-preview .checkbox input { width:auto; min-height:auto; }
 #lr-staff-preview #lr-flash:not(:empty) { padding:12px 24px; background:var(--lr-good-bg); color:var(--lr-good); }
 #lr-staff-preview #lr-sync-status:not(:empty) { padding:10px 14px; margin:12px 0; background:var(--lr-soft); border-left:3px solid var(--lr-accent); border-radius:8px; font-size:12px; }
-@media(max-width:640px) { #lr-staff-preview .top,#lr-staff-preview .pane { padding:16px 12px; } #lr-staff-preview .tabs { padding:12px 12px 0; } #lr-staff-preview .notice,#lr-staff-preview .footer { padding:12px; } #lr-staff-preview .metrics { gap:6px; } #lr-staff-preview .metric { padding:10px; } #lr-staff-preview .form-grid,#lr-staff-preview .form-grid.two { grid-template-columns:1fr; } #lr-staff-preview .top { align-items:flex-start; } #lr-staff-preview .top>.tag { white-space:normal; } }
+@media(max-width:640px) { #lr-staff-preview .top,#lr-staff-preview .pane { padding:16px 12px; } #lr-staff-preview .tabs { padding:12px 12px 0; } #lr-staff-preview .notice,#lr-staff-preview .footer { padding:12px; } #lr-staff-preview .metrics { gap:6px; } #lr-staff-preview .metric { padding:10px; } #lr-staff-preview .form-grid,#lr-staff-preview .form-grid.two,#lr-staff-preview .shift-row { grid-template-columns:1fr; } #lr-staff-preview .top { align-items:flex-start; } #lr-staff-preview .top>.tag { white-space:normal; } }
 @media(max-width:480px) { #lr-staff-preview .metrics { grid-template-columns:1fr; } #lr-staff-preview .metric { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; } #lr-staff-preview .metric strong { margin:0; } #lr-staff-preview .metric .small:last-child { grid-column:1 / -1; } }
 @media(pointer:coarse) { #lr-staff-preview button,#lr-staff-preview input,#lr-staff-preview select { min-height:44px; } }
 </style>
@@ -125,10 +127,9 @@ body { margin: 16px; }
         <label>工作人員 *<select id="lr-assignee"></select></label>
         <label>崗位 *<select id="lr-assignment-role"><option>球證</option><option>紀錄台</option><option>計時員</option><option>其他工作人員</option></select></label>
         <label>本次時薪（HK$）*<input type="number" id="lr-rate" min="0" max="100000" step="0.01"></label>
-        <label>工作開始 *<input type="datetime-local" id="lr-shift-start"></label>
-        <label>工作結束 *<input type="datetime-local" id="lr-shift-end"></label>
-        <label>不計薪休息（分鐘）<input type="number" id="lr-break" min="0" step="1" value="0"></label>
       </div>
+      <div id="lr-shift-rows"></div>
+      <div class="actions" style="margin:8px 0 14px;"><button id="lr-add-shift" type="button">＋ 新增日期／時段</button></div>
       <p id="lr-pay-estimate" class="note" aria-live="polite"></p>
       <div class="actions"><button id="lr-save-assignment" class="primary">儲存分派</button><button id="lr-cancel-assignment">取消</button></div><p id="lr-assignment-error" class="error" role="alert"></p>
     </div>
@@ -454,7 +455,7 @@ body { margin: 16px; }
       el('event-total').textContent = '';
       return;
     }
-    const rows = currentAssignments();
+    const rows = currentAssignments().sort((a,b) => timestamp(a.start)-timestamp(b.start));
     const active = rows.filter(item => item.status !== 'declined');
     const total = active.reduce((sum,item) => sum + amount(item),0);
     const uniqueRole = role => new Set(active.filter(item => item.role === role).map(item => item.staff)).size;
@@ -543,10 +544,61 @@ body { margin: 16px; }
       ['save-event','new-event','cancel-event'].forEach(id => { el(id).disabled = false; });
     }
   };
+  function addDaysToDatetime(value, days) {
+    if (!value || value.length < 16) return value;
+    const [y, m, d] = value.slice(0, 10).split('-').map(Number);
+    const next = new Date(Date.UTC(y, m - 1, d + days));
+    if (!Number.isFinite(next.getTime())) return value;
+    return next.toISOString().slice(0, 10) + value.slice(10);
+  }
+  function updateShiftRemoveButtons() {
+    const rows = [...el('shift-rows').querySelectorAll('.shift-row')];
+    rows.forEach(row => {
+      const btn = row.querySelector('[data-remove-shift]');
+      if (btn) btn.hidden = rows.length <= 1;
+    });
+  }
+  function appendShiftRow(start, end, breakMinutes = 0) {
+    const row = document.createElement('div');
+    row.className = 'shift-row';
+    row.innerHTML = '<label>工作開始 *<input type="datetime-local" data-shift-start></label><label>工作結束 *<input type="datetime-local" data-shift-end></label><label>不計薪休息（分鐘）<input type="number" data-shift-break min="0" step="1"></label><button type="button" class="danger" data-remove-shift>移除</button>';
+    row.querySelector('[data-shift-start]').value = start || '';
+    row.querySelector('[data-shift-end]').value = end || '';
+    row.querySelector('[data-shift-break]').value = breakMinutes;
+    row.querySelectorAll('input').forEach(input => { input.oninput = estimate; });
+    row.querySelector('[data-remove-shift]').onclick = () => {
+      row.remove();
+      updateShiftRemoveButtons();
+      estimate();
+    };
+    el('shift-rows').appendChild(row);
+    updateShiftRemoveButtons();
+  }
+  function getShiftRows() {
+    return [...el('shift-rows').querySelectorAll('.shift-row')].map(row => ({
+      start: row.querySelector('[data-shift-start]').value,
+      end: row.querySelector('[data-shift-end]').value,
+      rest: Number(row.querySelector('[data-shift-break]').value)
+    }));
+  }
   function estimate() {
-    const start = el('shift-start').value, end = el('shift-end').value, rest = Number(el('break').value), rate = Number(el('rate').value);
-    const minutes = start && end ? Math.round((timestamp(end)-timestamp(start))/60000)-rest : NaN;
-    el('pay-estimate').textContent = Number.isFinite(minutes) && minutes > 0 && rest >= 0 && Number.isFinite(rate) && rate >= 0 ? '計薪時間 '+hours(minutes)+' × '+money(Math.round(rate*100))+' / 小時 = '+money(Math.ceil(minutes/60)*Math.round(rate*100)) : '請輸入有效時段、休息時間及時薪。';
+    const rate = Number(el('rate').value);
+    const rows = getShiftRows();
+    if (!rows.length || !el('rate').value || !Number.isFinite(rate) || rate < 0) {
+      el('pay-estimate').textContent = '請輸入有效時段、休息時間及時薪。';
+      return;
+    }
+    let totalHours = 0;
+    for (const row of rows) {
+      const minutes = row.start && row.end ? Math.round((timestamp(row.end)-timestamp(row.start))/60000)-row.rest : NaN;
+      if (!Number.isFinite(minutes) || minutes <= 0 || !Number.isInteger(row.rest) || row.rest < 0) {
+        el('pay-estimate').textContent = '請輸入有效時段、休息時間及時薪。';
+        return;
+      }
+      totalHours += Math.ceil(minutes/60);
+    }
+    const rateCents = Math.round(rate*100);
+    el('pay-estimate').textContent = (rows.length > 1 ? '共 '+rows.length+' 個時段 · 合計計薪時間 ' : '計薪時間 ')+totalHours+' 小時 × '+money(rateCents)+' / 小時 = '+money(totalHours*rateCents);
   }
   function openAssignment(id) {
     const selected = project(selectedProject);
@@ -561,28 +613,67 @@ body { margin: 16px; }
     el('assignment-title').textContent = item ? '編輯分派 / 核對實際工時' : '新增分派';
     el('assignment-role').value = item ? item.role : member.role;
     el('rate').value = (item ? item.rate : member.rate)/100;
-    el('shift-start').value = item ? item.start : event.start;
-    el('shift-end').value = item ? item.end : event.end;
-    el('break').value = item ? item.breakMinutes : 0;
+    el('shift-rows').innerHTML = '';
+    appendShiftRow(item ? item.start : event.start, item ? item.end : event.end, item ? item.breakMinutes : 0);
+    el('add-shift').hidden = Boolean(item);
     el('assignment-error').textContent = ''; el('assignment-editor').hidden = false; estimate(); el('assignee').focus();
   }
   el('new-assignment').onclick = () => openAssignment(null);
   el('cancel-assignment').onclick = () => { el('assignment-editor').hidden = true; };
   el('assignee').onchange = () => { const member = person(el('assignee').value); el('assignment-role').value = member.role; el('rate').value = member.rate/100; estimate(); };
-  ['shift-start','shift-end','break','rate'].forEach(id => { el(id).oninput = estimate; });
+  el('rate').oninput = estimate;
+  el('add-shift').onclick = () => {
+    const current = getShiftRows();
+    const last = current[current.length - 1];
+    const event = project(selectedProject);
+    const nextStart = last?.start ? addDaysToDatetime(last.start, 1) : (event ? event.start : '');
+    const nextEnd = last?.end ? addDaysToDatetime(last.end, 1) : (event ? event.end : '');
+    appendShiftRow(nextStart, nextEnd, last ? last.rest : 0);
+    estimate();
+  };
   el('save-assignment').onclick = () => {
     const existing = editingAssignment ? task(editingAssignment) : null;
     const selected = project(selectedProject);
     if (!selected || (!existing && !isActive(selected))) { el('assignment-error').textContent = '項目已完成或取消，不能新增分派。'; return; }
     if (existing?.verified || existing?.payment) { el('assignment-error').textContent = '已核實或已付款的工作紀錄不可修改。'; return; }
-    const start = el('shift-start').value, end = el('shift-end').value, rest = Number(el('break').value), rateValue = Number(el('rate').value);
-    if (!start || !end || !el('rate').value || !Number.isFinite(rateValue) || rateValue < 0 || rateValue > 100000 || !el('rate').validity.valid || !Number.isInteger(rest) || rest < 0 || (timestamp(end)-timestamp(start))/60000 <= rest) { el('assignment-error').textContent = '請檢查時間及時薪，休息分鐘須為非負整數並少於整段工時；跨午夜請選翌日日期。'; return; }
+    const rateValue = Number(el('rate').value);
+    const rows = getShiftRows();
+    if (!rows.length || !el('rate').value || !Number.isFinite(rateValue) || rateValue < 0 || rateValue > 100000 || !el('rate').validity.valid) { el('assignment-error').textContent = '請檢查時薪是否有效。'; return; }
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row.start || !row.end || !Number.isFinite(timestamp(row.start)) || !Number.isFinite(timestamp(row.end)) || !Number.isInteger(row.rest) || row.rest < 0 || (timestamp(row.end)-timestamp(row.start))/60000 <= row.rest) {
+        el('assignment-error').textContent = (rows.length > 1 ? '第 '+(i+1)+' 個時段有誤：' : '')+'請檢查時間及休息分鐘，休息分鐘須為非負整數並少於整段工時；跨午夜請選翌日日期。';
+        return;
+      }
+    }
+    for (let i = 0; i < rows.length; i++) {
+      for (let j = i + 1; j < rows.length; j++) {
+        if (timestamp(rows[i].start) < timestamp(rows[j].end) && timestamp(rows[i].end) > timestamp(rows[j].start)) {
+          el('assignment-error').textContent = '新增的第 '+(i+1)+' 與第 '+(j+1)+' 個時段時間重疊，請調整日期或時間。';
+          return;
+        }
+      }
+    }
     const memberId = el('assignee').value;
-    const candidate = {id:existing ? existing.id : 'a'+(++counter),project:selectedProject,staff:memberId,role:el('assignment-role').value,start,end,breakMinutes:rest,rate:Math.round(rateValue*100),status:existing ? existing.status : 'pending',verified:false,payment:null};
-    const conflict = assignments.find(item => item.id !== candidate.id && item.staff === memberId && item.status !== 'declined' && candidate.status !== 'declined' && timestamp(item.start) < timestamp(end) && timestamp(item.end) > timestamp(start));
-    if (conflict) { el('assignment-error').textContent = '時間重疊：'+person(memberId).name+' 已獲分派「'+project(conflict.project).name+'」。請調整時段或改派其他人。'; return; }
-    if (existing) Object.assign(existing,candidate); else assignments.push(candidate);
-    el('assignment-editor').hidden = true; renderAll(); scheduleSave(true); flash('分派已更新，時薪獨立保留。');
+    const role = el('assignment-role').value;
+    const rateCents = Math.round(rateValue*100);
+    const status = existing ? existing.status : 'pending';
+    for (const row of rows) {
+      const conflict = assignments.find(item => (!existing || item.id !== existing.id) && item.staff === memberId && item.status !== 'declined' && status !== 'declined' && timestamp(item.start) < timestamp(row.end) && timestamp(item.end) > timestamp(row.start));
+      if (conflict) {
+        el('assignment-error').textContent = '時間重疊：'+person(memberId).name+' 已於 '+date(conflict.start)+' '+conflict.start.slice(11)+'–'+conflict.end.slice(11)+' 獲分派「'+project(conflict.project).name+'」。請調整時段或改派其他人。';
+        return;
+      }
+    }
+    if (existing) {
+      const row = rows[0];
+      Object.assign(existing,{project:selectedProject,staff:memberId,role,start:row.start,end:row.end,breakMinutes:row.rest,rate:rateCents,status,verified:false,payment:null});
+    } else {
+      rows.forEach(row => {
+        assignments.push({id:'a'+(++counter),project:selectedProject,staff:memberId,role,start:row.start,end:row.end,breakMinutes:row.rest,rate:rateCents,status:'pending',verified:false,payment:null});
+      });
+    }
+    el('assignment-editor').hidden = true; renderAll(); scheduleSave(true); flash(existing ? '分派已更新，時薪獨立保留。' : (rows.length > 1 ? '已新增 '+rows.length+' 個時段分派，時薪獨立保留。' : '分派已更新，時薪獨立保留。'));
   };
   function renderWhatsApp() {
     const item = task(waId), member = person(item.staff), event = project(item.project);
