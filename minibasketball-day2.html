@@ -214,6 +214,9 @@ function rankTeams(list, games, notes) {
   const note = t => { if (notes && games.length) notes.push(t); };
   const sg = n => (n > 0 ? '+' : '') + n;
   const idx = Object.fromEntries(list.map((r, i) => [r.code, i]));
+  function fallback(rows) {
+    return rows.slice().sort((x, y) => ((y.gf - y.ga) - (x.gf - x.ga)) || (y.gf - x.gf) || (x.ga - y.ga) || (idx[x.code] - idx[y.code]));
+  }
   function tieBreak(rows) {
     if (rows.length <= 1) return rows;
     const pts = rows[0].pts;
@@ -226,38 +229,38 @@ function rankTeams(list, games, notes) {
         note(x.name + ' 與 ' + y.name + ' 同積 ' + pts + ' 分 → 規則①兩隊對賽：' + w.name + ' ' + ws + ':' + ls + ' 勝 ' + l.name + ' → ' + w.name + ' 排前');
         return xWon ? [x, y] : [y, x];
       }
-      const f = rows.slice().sort((a, b) => ((b.gf - b.ga) - (a.gf - a.ga)) || (b.gf - a.gf) || (a.ga - b.ga) || (idx[a.code] - idx[b.code]));
-      note(x.name + ' 與 ' + y.name + ' 同積 ' + pts + ' 分 → 兩隊未有對賽紀錄，暫按所有賽事得失分差／總得分排序：' + f.map(r => r.name).join(' > '));
+      const f = fallback(rows);
+      note(x.name + ' 與 ' + y.name + ' 同積 ' + pts + ' 分 → 兩隊未有對賽紀錄，暫按全組得失分差／總得分排序：' + f.map(r => r.name).join(' > '));
       return f;
     }
-    // 3+ teams tied: compare ALL matches in this group: PD desc, then PF desc, then PA asc
-    const key = r => [r.gf - r.ga, r.gf, -r.ga];
+    // 3+ teams tied: mini-table among tied teams only: PD desc, then PF desc, then PA asc
+    const codes = new Set(rows.map(r => r.code)), st = {};
+    rows.forEach(r => st[r.code] = { gf: 0, ga: 0 });
+    games.forEach(g => {
+      if (codes.has(g.a) && codes.has(g.b)) {
+        st[g.a].gf += g.sa; st[g.a].ga += g.sb; st[g.b].gf += g.sb; st[g.b].ga += g.sa;
+      }
+    });
+    const key = r => [st[r.code].gf - st[r.code].ga, st[r.code].gf, -st[r.code].ga];
     const cmp = (x, y) => { const kx = key(x), ky = key(y); for (let i = 0; i < 3; i++) if (kx[i] !== ky[i]) return ky[i] - kx[i]; return 0; };
     const sorted = rows.slice().sort((x, y) => cmp(x, y) || (idx[x.code] - idx[y.code]));
     const names = rows.map(r => r.name).join('、');
-    const stats = sorted.map(r => r.name + '（得失分差 ' + sg(r.gf - r.ga) + '、總得 ' + r.gf + '、總失 ' + r.ga + '）').join('；');
+    const stats = sorted.map(r => r.name + '（得失分差 ' + sg(st[r.code].gf - st[r.code].ga) + '、得 ' + st[r.code].gf + '、失 ' + st[r.code].ga + '）').join('；');
     const k0 = key(sorted[0]);
     let crit = -1;
     for (let c = 0; c < 3 && crit < 0; c++) if (sorted.some(r => key(r)[c] !== k0[c])) crit = c;
     if (crit < 0) {
-      note(names + ' 同積 ' + pts + ' 分 → 規則②③④計所有賽事：' + stats + ' → 得失分差、總得分及總失分均完全相同，須由大會現場互射罰球／擲毫決定');
-      return sorted;
+      note(names + ' 同積 ' + pts + ' 分 → 規則②③④只計該 ' + rows.length + ' 隊互相對賽：' + stats + ' → 成績完全相同，須由大會現場互射罰球／擲毫決定（暫按全組得失分差／總得分排序）');
+    } else {
+      note(names + ' 同積 ' + pts + ' 分 → 規則②只計該 ' + rows.length + ' 隊互相對賽：' + stats + ' → 先以「' + ['得失分差（高者優先）', '總得分（高者優先）', '總失分（少者優先）'][crit] + '」分出：' + sorted.map(r => r.name).join(' > ') + (crit > 0 ? '（規則③／④）' : ''));
     }
-    note(names + ' 同積 ' + pts + ' 分 → 規則②計所有賽事：' + stats + ' → 以「' + ['得失分差（高者優先）', '總得分（高者優先）', '總失分（少者優先）'][crit] + '」排序：' + sorted.map(r => r.name).join(' > ') + (crit > 0 ? '（規則③／④）' : ''));
     const out = [];
     let i = 0;
     while (i < sorted.length) {
       let j = i + 1;
       while (j < sorted.length && cmp(sorted[i], sorted[j]) === 0) j++;
       const grp = sorted.slice(i, j);
-      if (grp.length === 2) {
-        out.push(...tieBreak(grp));
-      } else {
-        if (grp.length > 2) {
-          note(grp.map(r => r.name).join('、') + ' 所有賽事得失分差、總得分及總失分仍完全相同，須由大會現場互射罰球／擲毫決定');
-        }
-        out.push(...grp);
-      }
+      out.push(...(grp.length === rows.length ? fallback(grp) : tieBreak(grp)));
       i = j;
     }
     return out;

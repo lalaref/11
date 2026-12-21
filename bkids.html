@@ -45,6 +45,7 @@ table.st td,table.st th{text-align:center}table.st td:nth-child(2),table.st th:n
 .admin{position:sticky;top:0;z-index:25;background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;padding:12px 16px;text-align:center;font-weight:800;box-shadow:0 6px 18px #7f1d1d33}
 .admin button{margin-left:12px;border:0;border-radius:10px;padding:7px 14px;font-family:inherit;font-size:.9rem;font-weight:800;background:#fff;color:#b91c1c;cursor:pointer}.admin button:disabled{opacity:.6;cursor:wait}.admin .clr-status{margin-left:8px;font-size:.85rem;font-weight:700}
 .standing-admin-note{margin:8px 0 14px;padding:9px 12px;border-radius:10px;background:#fff3b8;color:#7c5800;font-weight:800;font-size:.82rem}.standing-admin-note button{margin-left:6px;border:1px solid #c98b00;border-radius:8px;background:#fff;color:#7c5800;font:inherit;font-size:.78rem;font-weight:800;padding:3px 9px;cursor:pointer}
+.tie-note{margin-top:9px;padding:8px 11px;border-radius:10px;background:#fff8e6;border-left:3.5px solid #d4941a;color:#6b4e16;font-size:.78rem;line-height:1.5}.tie-note.warn{background:#fef2f2;border-left-color:#dc2626;color:#991b1b}.tie-note strong{font-weight:900}
 .st tbody tr.st-draggable{cursor:grab}.st tbody tr.st-draggable:active{cursor:grabbing}.st tbody tr.st-dragging{opacity:.4}.st tbody tr.st-drop{outline:2px dashed #c98b00;outline-offset:-3px}.st .drag-handle{color:#a06c00;font-weight:900;user-select:none}.editable{cursor:pointer}.editable td{background:#fff9df}.editable:hover td{background:#fff3b8}.editable .result{border-bottom:1.5px dashed #c98b00}
 @media(max-width:680px){html{font-size:16px}.links{display:none}.nav-in{padding:11px 14px}.brand{font-size:.94rem}.wrap{padding:12px 8px}.hero,.card,.quick{border-radius:16px}.hero,.card{padding:18px}.hero{padding:26px 14px}.hero h1{font-size:clamp(1.15rem,5.5vw,1.9rem)}.notice{margin:0 2px 16px}
 .groups,.bk-pool{grid-template-columns:1fr}.info{grid-template-columns:1fr 1fr}
@@ -403,9 +404,53 @@ function render(){
   document.getElementById('schedule').innerHTML=[1,2,3,4].map(courtHtml).join('');
 
   // Standings
+  function hasManualRank(divId,g){
+    return DIV_MAP[divId].groups[g].some((_,i)=>{let q=scores['RANK_'+divId+':'+g+(i+1)];return q&&q.scoreA!==''&&q.scoreA!==undefined&&Number.isFinite(+q.scoreA)});
+  }
+  function tieAnalysisHtml(list,isManual){
+    const active=list.filter(r=>(r.w+r.l)>0);
+    if(!active.length&&!isManual)return '';
+    const fmtDiff=d=>(d>0?'+':'')+d;
+    const lbl=r=>e((r.shortCode?r.shortCode+' ':'')+r.name);
+    const byWL={};
+    active.forEach(r=>{const k=r.w+'|'+r.l;(byWL[k]=byWL[k]||[]).push(r)});
+    const notes=[];let hasWarn=false;
+    Object.values(byWL).filter(cl=>cl.length>1).forEach(cl=>{
+      const wl=cl[0].w+'勝'+cl[0].l+'負';
+      const diffs=new Set(cl.map(r=>r.gf-r.ga));
+      const gfs=new Set(cl.map(r=>r.gf));
+      if(diffs.size===1){
+        const df=fmtDiff(cl[0].gf-cl[0].ga);
+        if(gfs.size===1){
+          if(isManual){
+            notes.push('<strong>完全同分（已人手排定）：</strong>'+cl.map(lbl).join('、')+' 同為 '+wl+'、得失分差 '+df+'、總得分 '+cl[0].gf+' 分，已由管理員人手排定名次。');
+          }else{
+            hasWarn=true;
+            notes.push('<strong>⚠️ 完全同分：</strong>'+cl.map(lbl).join('、')+' 同為 '+wl+'、得失分差 '+df+'、總得分 '+cl[0].gf+' 分，自動規則無法分勝負，需以黃金罰球或由管理員拖曳排定名次。');
+          }
+        }else{
+          notes.push('<strong>同分且同得失分差（'+df+'）：</strong>'+cl.map(lbl).join('、')+' 同為 '+wl+'，按總得分排序：'+cl.map(r=>lbl(r)+' ('+r.gf+'分)').join(' ＞ ')+'。');
+        }
+      }else{
+        const byDiff={};
+        cl.forEach(r=>{const k=r.gf-r.ga;(byDiff[k]=byDiff[k]||[]).push(r)});
+        const subNotes=Object.values(byDiff).filter(sub=>sub.length>1).map(sub=>{
+          if(new Set(sub.map(r=>r.gf)).size===1){
+            if(!isManual)hasWarn=true;
+            return sub.map(lbl).join('、')+' 得失分差及總得分（'+sub[0].gf+'分）均相同'+(isManual?'（已人手排定）':'（需人手判定）');
+          }
+          return sub.map(lbl).join('、')+' 同得失分差，再按總得分：'+sub.map(r=>lbl(r)+' ('+r.gf+'分)').join(' ＞ ');
+        });
+        notes.push('<strong>同分按得失分差：</strong>'+cl.map(lbl).join('、')+' 同為 '+wl+'，按得失分差排序：'+cl.map(r=>lbl(r)+' ('+fmtDiff(r.gf-r.ga)+')').join(' ＞ ')+'。'+(subNotes.length?' 其中 '+subNotes.join('；')+'。':''));
+      }
+    });
+    if(isManual&&!notes.length)notes.push('<strong>人手調整名次：</strong>此組已套用管理員人手排序。');
+    else if(isManual&&notes.length&&!notes.some(n=>n.includes('人手')))notes.push('<strong>人手覆寫：</strong>此組最終名次已由管理員拖曳調整。');
+    return notes.length?'<div class="tie-note'+(hasWarn?' warn':'')+'">⚖️ '+notes.join('<br>')+'</div>':'';
+  }
   document.getElementById('standings-body').innerHTML=DIVS.map(d=>{
     const gs=Object.keys(d.groups);
-    return `<h3 id="st-${d.id}"><span class="pill ${d.kind}">${d.name}</span><span class="age-tag">${d.age}</span></h3><div class="groups ${gs.length===1?'single':''}">${gs.map(g=>`<div class="group" data-div="${d.id}" data-group="${g}"><div class="group-title">${g} 組</div>${admin?'<div class="standing-admin-note">↕ 拖曳球隊可人工調整名次（所有裝置同步） <button type="button" onclick="resetStanding(\''+d.id+'\',\''+g+'\')">重設自動排名</button></div>':''}<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${rows(d.id,g).map((r,i)=>`<tr ${admin?'draggable="true" class="st-draggable"':''} data-code="${r.code}"><td>${admin?'<span class="drag-handle">☰</span> ':''}${i+1}</td><td><span class="tcode">${r.shortCode}</span>${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div></div>`).join('')}</div>`;
+    return `<h3 id="st-${d.id}"><span class="pill ${d.kind}">${d.name}</span><span class="age-tag">${d.age}</span></h3><div class="groups ${gs.length===1?'single':''}">${gs.map(g=>{const list=rows(d.id,g);return `<div class="group" data-div="${d.id}" data-group="${g}"><div class="group-title">${g} 組</div>${admin?'<div class="standing-admin-note">↕ 拖曳球隊可人工調整名次（所有裝置同步） <button type="button" onclick="resetStanding(\''+d.id+'\',\''+g+'\')">重設自動排名</button></div>':''}<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${list.map((r,i)=>`<tr ${admin?'draggable="true" class="st-draggable"':''} data-code="${r.code}"><td>${admin?'<span class="drag-handle">☰</span> ':''}${i+1}</td><td><span class="tcode">${r.shortCode}</span>${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>${tieAnalysisHtml(list,hasManualRank(d.id,g))}</div>`}).join('')}</div>`;
   }).join('');
 
   // Brackets
@@ -426,7 +471,7 @@ function render(){
       let x=F_MAP[k],a=resolve(x[4]),b=resolve(x[5]),sc=scores[k]||{},done=played(k);
       return `<div class="bk-pool-row"><span class="bk-pool-teams">#${k} (${x[0]}) · ${a.pending?e(a.code):(a.shortCode?'<span class="tcode">'+e(a.shortCode)+'</span>':'')+e(a.name)} vs ${b.pending?e(b.code):(b.shortCode?'<span class="tcode">'+e(b.shortCode)+'</span>':'')+e(b.name)}</span><span class="bk-pool-sc">${done?sc.scoreA+' – '+sc.scoreB:'未賽'}</span></div>`;
     }).join('');
-    let tblHtml=`<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${ps.list.map((r,i)=>`<tr><td>${i+1}</td><td>${r.shortCode?'<span class="tcode">'+e(r.shortCode)+'</span>':''}${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>`;
+    let tblHtml=`<div><div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${ps.list.map((r,i)=>`<tr><td>${i+1}</td><td>${r.shortCode?'<span class="tcode">'+e(r.shortCode)+'</span>':''}${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>${tieAnalysisHtml(ps.list,false)}</div>`;
     return `<div class="bk-outer ${cls}"><div class="bk-sub-label">${title}</div><div class="bk-pool"><div class="bk-pool-list">${matchesHtml}</div>${tblHtml}</div></div>`;
   }
   function directCard(cls,title,fin,bronze){
