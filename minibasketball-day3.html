@@ -257,6 +257,8 @@ function rankTeams(list, games, notes) {
     } else {
       note(names + ' 同積 ' + pts + ' 分 → 規則②只計該 ' + rows.length + ' 隊互相對賽：' + stats + ' → 先以「' + ['得失分差（高者優先）', '總得分（高者優先）', '總失分（少者優先）'][crit] + '」分出：' + sorted.map(r => r.name).join(' > ') + (crit > 0 ? '（規則③／④）' : ''));
     }
+    const rem = '備註：上列組別排名表只顯示所有球隊的總得失分，如遇三隊或以上積分一樣的球隊，則按他們之間的對賽得失分計算。';
+    if (notes && games.length && !notes.includes(rem)) notes.push(rem);
     const out = [];
     let i = 0;
     while (i < sorted.length) {
@@ -632,12 +634,12 @@ function render() {
   const totalTeams = DAY.divisions.reduce((n, d) => n + Object.values(d.teams).reduce((a, b) => a + b.length, 0), 0);
   const doneCount = allMatches.filter(m => decided(scores[m.key])).length;
   document.getElementById('info').innerHTML = [
-    ['比賽日期', '📅 ' + DAY.date_short],
-    ['比賽場地', '📍 協和小學戶外籃球場'],
-    ['今日組別', '🏀 ' + DAY.divisions.map(d => d.name).join(' / ')],
-    ['參賽規模', '👥 ' + totalTeams + ' 隊 · ' + allMatches.length + ' 場'],
-    ['完成進度', '✅ ' + doneCount + ' / ' + allMatches.length + ' 場'],
-  ].map(([l, v]) => '<div><div class="label">' + l + '</div><div class="value">' + e(v) + '</div></div>').join('');
+    ['比賽日期', e('📅 ' + DAY.date_short)],
+    ['比賽場地', '📍 中華基督教會協和小學<br><small style="font-weight:600;color:#756656">九龍太子道西191B（戶外籃球場）</small>'],
+    ['今日組別', e('🏀 ' + DAY.divisions.map(d => d.name).join(' / '))],
+    ['參賽規模', e('👥 ' + totalTeams + ' 隊 · ' + allMatches.length + ' 場')],
+    ['完成進度', e('✅ ' + doneCount + ' / ' + allMatches.length + ' 場')],
+  ].map(([l, v]) => '<div><div class="label">' + l + '</div><div class="value">' + v + '</div></div>').join('');
 
   // Division filter buttons (like bkids.html)
   const quickEl = document.getElementById('quick');
@@ -655,7 +657,7 @@ function render() {
     const schedHtml = d.courts.map(([cn, cc, lbl]) => courtTableHtml(d, cn, cc, lbl)).join('');
     const groupsHtml = '<div class="groups ' + (gKeys.length === 1 ? 'single' : '') + '">' + gKeys.map(g => standingsTableHtml(g, d)).join('') + '</div>';
     const extrasHtml = (d.extra_groups || []).length ? '<div class="groups">' + d.extra_groups.map(eg => extraStandingsTableHtml(eg.id, false)).join('') + '</div>' : '';
-    const legendHtml = '<div class="legend"><span><i style="background:#22c55e"></i>晉級較高級別／決賽</span><span><i style="background:#f59e0b"></i>D2 碟賽／名次組／季軍戰</span><span><i style="background:#94a3b8"></i>D3 碗賽／小組賽結束</span></div>';
+    const legendHtml = '<div class="legend"><span><i style="background:#22c55e"></i>晉級較高級別／決賽</span><span><i style="background:#f59e0b"></i>D2 碟賽／季軍戰</span><span><i style="background:#94a3b8"></i>D3 碗賽／小組賽結束</span></div>';
     const banner = divGroupDone(d) ? '' : '<div class="chk-banner">⏳ 小組賽尚未全部完成，各組名次待核對後才會確認淘汰賽晉級球隊。</div>';
     const bracketsHtml = banner + d.brackets.map(renderBracket).join('');
     return '<section class="card" id="div-' + d.id + '">' +
