@@ -7,8 +7,9 @@
 <title>工作人員管理 | LaLaRef</title>
 <style>
 :root { color-scheme: light dark; --font-sans: 'Segoe UI', 'Microsoft JhengHei', sans-serif; }
-body { margin: 16px; }
+body { margin: 16px; -webkit-text-size-adjust: 100%; }
 #lr-staff-preview { max-width: 1240px; margin: 0 auto; }
+@media(max-width:640px) { body { margin: 0; } }
 </style>
 </head>
 <body>
@@ -65,12 +66,61 @@ body { margin: 16px; }
 #lr-staff-preview .error { color:var(--lr-warn); margin:8px 0; }
 #lr-staff-preview .empty { text-align:center; padding:28px; color:var(--lr-muted); }
 #lr-staff-preview .checkbox { display:flex; align-items:center; gap:8px; margin:12px 0; }
-#lr-staff-preview .checkbox input { width:auto; min-height:auto; }
+#lr-staff-preview .checkbox input,#lr-staff-preview input[type=checkbox] { width:20px; height:20px; min-height:20px; padding:0; flex-shrink:0; accent-color:var(--lr-button); cursor:pointer; }
+#lr-staff-preview details summary { cursor:pointer; font-weight:500; padding:10px 0; }
 #lr-staff-preview #lr-flash:not(:empty) { padding:12px 24px; background:var(--lr-good-bg); color:var(--lr-good); }
 #lr-staff-preview #lr-sync-status:not(:empty) { padding:10px 14px; margin:12px 0; background:var(--lr-soft); border-left:3px solid var(--lr-accent); border-radius:8px; font-size:12px; }
-@media(max-width:640px) { #lr-staff-preview .top,#lr-staff-preview .pane { padding:16px 12px; } #lr-staff-preview .tabs { padding:12px 12px 0; } #lr-staff-preview .notice,#lr-staff-preview .footer { padding:12px; } #lr-staff-preview .metrics { gap:6px; } #lr-staff-preview .metric { padding:10px; } #lr-staff-preview .form-grid,#lr-staff-preview .form-grid.two,#lr-staff-preview .shift-row { grid-template-columns:1fr; } #lr-staff-preview .top { align-items:flex-start; } #lr-staff-preview .top>.tag { white-space:normal; } }
+@media(max-width:720px) {
+  #lr-staff-preview .table-wrap { overflow-x:visible; }
+  #lr-staff-preview table,#lr-staff-preview tbody { display:block; width:100%; white-space:normal; }
+  #lr-staff-preview thead { display:none; }
+  #lr-staff-preview tbody tr { display:block; background:var(--lr-paper); border:1px solid var(--lr-line); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  #lr-staff-preview tbody tr:last-child { margin-bottom:0; }
+  #lr-staff-preview tbody td { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--lr-line); text-align:right; }
+  #lr-staff-preview tbody td:first-child { padding-left:0; }
+  #lr-staff-preview tbody td:last-child { border-bottom:0; padding-bottom:2px; }
+  #lr-staff-preview tbody td::before { content:attr(data-label); color:var(--lr-muted); font-size:12px; font-weight:400; text-align:left; flex-shrink:0; }
+  #lr-staff-preview tbody td.cell-head { display:block; text-align:left; font-weight:500; padding:2px 0 8px; border-bottom:1px solid var(--lr-line); }
+  #lr-staff-preview tbody td.cell-head::before { content:none; }
+  #lr-staff-preview tbody td.cell-actions { display:block; padding-top:10px; border-bottom:0; text-align:left; }
+  #lr-staff-preview tbody td.cell-actions::before { content:none; }
+  #lr-staff-preview tbody td.cell-actions .actions { display:flex; gap:8px; width:100%; }
+  #lr-staff-preview tbody td.cell-actions button { flex:1 1 auto; }
+  #lr-staff-preview tbody td.cell-actions > button { width:100%; }
+  #lr-staff-preview tbody td.empty { display:block; text-align:center; padding:20px 10px; border-bottom:0; }
+  #lr-staff-preview tbody td.empty::before { content:none; }
+  #lr-staff-preview tbody tr:has(td.empty) { background:transparent; border:1px dashed var(--lr-line); padding:0; }
+  #lr-staff-preview td.num { text-align:right; }
+}
+@media(max-width:640px) {
+  #lr-staff-preview { border-radius:0; border-left:0; border-right:0; border-top:0; min-height:100dvh; font-size:14px; }
+  #lr-staff-preview .top { border-radius:0; padding:14px 14px; align-items:center; }
+  #lr-staff-preview .top>.tag { display:none; }
+  #lr-staff-preview .monogram { padding:8px; border-radius:10px; }
+  #lr-staff-preview .notice,#lr-staff-preview .footer { padding:10px 14px; }
+  #lr-staff-preview #lr-flash:not(:empty) { padding:10px 14px; }
+  #lr-staff-preview .tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:12px 14px 0; }
+  #lr-staff-preview .tabs button { padding:8px 4px; font-size:13px; text-align:center; }
+  #lr-staff-preview .pane { padding:14px 14px 24px; }
+  #lr-staff-preview .event-select { width:100%; }
+  #lr-staff-preview .pane > .row > .actions, #lr-staff-preview .pane > .row > button { width:100%; }
+  #lr-staff-preview .pane > .row > .actions button, #lr-staff-preview #lr-login { width:100%; }
+  #lr-staff-preview .event-info .row { align-items:flex-start; }
+  #lr-staff-preview .event-info .actions { width:100%; }
+  #lr-staff-preview .event-info .actions button { flex:1 1 0; }
+  #lr-staff-preview .form-area { padding:14px 12px; }
+  #lr-staff-preview .form-area .actions { width:100%; }
+  #lr-staff-preview .form-area .actions button { flex:1 1 auto; }
+  #lr-staff-preview .metrics { gap:8px; }
+  #lr-staff-preview .metric { padding:12px; }
+  #lr-staff-preview .form-grid,#lr-staff-preview .form-grid.two { grid-template-columns:1fr; gap:12px; }
+  #lr-staff-preview .shift-row { grid-template-columns:1fr; gap:10px; background:var(--lr-bg); border:1px solid var(--lr-line); border-radius:8px; padding:12px; margin:10px 0; }
+  #lr-staff-preview .shift-row:first-child { border:1px solid var(--lr-line); padding:12px; }
+  #lr-staff-preview input:not([type=checkbox]),#lr-staff-preview select,#lr-staff-preview textarea { font-size:16px; }
+  #lr-staff-preview .total { text-align:left; }
+}
 @media(max-width:480px) { #lr-staff-preview .metrics { grid-template-columns:1fr; } #lr-staff-preview .metric { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; } #lr-staff-preview .metric strong { margin:0; } #lr-staff-preview .metric .small:last-child { grid-column:1 / -1; } }
-@media(pointer:coarse) { #lr-staff-preview button,#lr-staff-preview input,#lr-staff-preview select { min-height:44px; } }
+@media(pointer:coarse) { #lr-staff-preview button,#lr-staff-preview input:not([type=checkbox]),#lr-staff-preview select { min-height:44px; } }
 </style>
 <div id="lr-staff-preview" lang="zh-HK">
   <header class="top">
@@ -443,7 +493,7 @@ body { margin: 16px; }
   function renderHistory() {
     const history = projects.filter(item => !isActive(item)).sort((a,b) => timestamp(b.end)-timestamp(a.end));
     el('history-title').textContent = '已完成 / 已取消項目（'+history.length+'）';
-    el('history-list').innerHTML = history.length ? history.map(item => '<tr><td>'+escape(item.name)+'<span class="small">'+escape(item.bookingCode || '手動建立')+'</span></td><td>'+date(item.end)+' '+item.end.slice(11)+'</td><td><span class="tag">'+statusLabels[item.status]+'</span></td><td><button data-history="'+escape(item.id)+'">查看紀錄</button></td></tr>').join('') : '<tr><td colspan="4" class="empty">暫無歷史項目。</td></tr>';
+    el('history-list').innerHTML = history.length ? history.map(item => '<tr><td class="cell-head">'+escape(item.name)+'<span class="small">'+escape(item.bookingCode || '手動建立')+'</span></td><td data-label="結束時間">'+date(item.end)+' '+item.end.slice(11)+'</td><td data-label="狀態"><span class="tag">'+statusLabels[item.status]+'</span></td><td class="cell-actions"><button data-history="'+escape(item.id)+'">查看紀錄</button></td></tr>').join('') : '<tr><td colspan="4" class="empty">暫無歷史項目。</td></tr>';
   }
   function renderEvents() {
     const event = project(selectedProject);
@@ -461,12 +511,12 @@ body { margin: 16px; }
     const uniqueRole = role => new Set(active.filter(item => item.role === role).map(item => item.staff)).size;
     el('event-info').innerHTML = '<div class="row"><h3>'+escape(event.name)+'</h3><span class="tag">'+statusLabels[event.status]+'</span><div class="actions"><button data-edit-project="'+event.id+'">編輯</button><button data-delete-project="'+event.id+'" class="danger">刪除</button></div></div><p>'+date(event.start)+' '+event.start.slice(11)+' — '+(event.end.slice(0,10) !== event.start.slice(0,10) ? date(event.end)+' ' : '')+event.end.slice(11)+'（香港時間）</p><p class="small">'+escape(event.venue)+(event.bookingCode?' · 預訂編號：'+escape(event.bookingCode):' · 手動建立')+'</p>'+(isActive(event)?'':'<p class="small">此項目已歸檔，保留工時核對及薪金結算，不再接受新分派。</p>');
     el('event-metrics').innerHTML = metric('項目人手','球證 '+uniqueRole('球證')+'/'+event.refs+' · 紀錄台 '+uniqueRole('紀錄台')+'/'+event.table,'')+metric('待確認分派',active.filter(item => item.status === 'pending').length+' 筆','')+metric('預計人員成本',money(total),'');
-    el('assignments').innerHTML = rows.length ? rows.map(item => '<tr><td>'+escape(person(item.staff).name)+'<span class="small">'+escape(item.role)+'</span></td><td>'+item.start.slice(11)+'–'+item.end.slice(11)+'<span class="small">'+date(item.start)+(item.start.slice(0,10)!==item.end.slice(0,10)?' 至 '+date(item.end):'')+' · 休息 '+item.breakMinutes+' 分鐘</span></td><td class="num">'+hours(duration(item))+'</td><td class="num">'+money(item.rate)+'</td><td class="num">'+money(amount(item))+'</td><td><div class="actions"><button class="wa" data-whatsapp="'+item.id+'" '+(item.status==='declined' || !isActive(event)?'disabled':'')+'>WhatsApp 提醒</button><button data-edit-assignment="'+item.id+'" '+((item.verified||item.payment)?'disabled':'')+'>'+((item.verified||item.payment)?'已鎖定':'編輯')+'</button></div></td></tr>').join('') : '<tr><td colspan="6" class="empty">尚未分派人員。先建立人員檔案，再按「分派工作人員」。</td></tr>';
+    el('assignments').innerHTML = rows.length ? rows.map(item => '<tr><td class="cell-head">'+escape(person(item.staff).name)+'<span class="small">'+escape(item.role)+'</span></td><td data-label="工作時間"><div>'+item.start.slice(11)+'–'+item.end.slice(11)+'<span class="small">'+date(item.start)+(item.start.slice(0,10)!==item.end.slice(0,10)?' 至 '+date(item.end):'')+' · 休息 '+item.breakMinutes+' 分鐘</span></div></td><td class="num" data-label="工時">'+hours(duration(item))+'</td><td class="num" data-label="時薪">'+money(item.rate)+'</td><td class="num" data-label="本次金額">'+money(amount(item))+'</td><td class="cell-actions"><div class="actions"><button class="wa" data-whatsapp="'+item.id+'" '+(item.status==='declined' || !isActive(event)?'disabled':'')+'>WhatsApp 提醒</button><button data-edit-assignment="'+item.id+'" '+((item.verified||item.payment)?'disabled':'')+'>'+((item.verified||item.payment)?'已鎖定':'編輯')+'</button></div></td></tr>').join('') : '<tr><td colspan="6" class="empty">尚未分派人員。先建立人員檔案，再按「分派工作人員」。</td></tr>';
     el('event-total').textContent = '此項目預計合計：'+money(total);
   }
   function renderStaff() {
     if (!staff.length) { el('staff-list').innerHTML = '<tr><td colspan="6" class="empty">尚未建立工作人員，請按「新增工作人員」。</td></tr>'; return; }
-    el('staff-list').innerHTML = staff.map(item => '<tr><td>'+escape(item.name)+(item.note?'<span class="small">'+escape(item.note)+'</span>':'')+'</td><td>'+escape(item.phone || '示範：未填電話')+'</td><td>'+escape(item.role)+'</td><td class="num">'+money(item.rate)+'</td><td><span class="tag '+(item.active?'good':'')+'">'+(item.active?'可分派':'停用')+'</span></td><td><button data-edit-staff="'+item.id+'">編輯檔案</button></td></tr>').join('');
+    el('staff-list').innerHTML = staff.map(item => '<tr><td class="cell-head">'+escape(item.name)+(item.note?'<span class="small">'+escape(item.note)+'</span>':'')+'</td><td data-label="WhatsApp 電話">'+escape(item.phone || '示範：未填電話')+'</td><td data-label="主要崗位">'+escape(item.role)+'</td><td class="num" data-label="預設時薪">'+money(item.rate)+'</td><td data-label="狀態"><span class="tag '+(item.active?'good':'')+'">'+(item.active?'可分派':'停用')+'</span></td><td class="cell-actions"><button data-edit-staff="'+item.id+'">編輯檔案</button></td></tr>').join('');
   }
   function filteredAssignments() {
     return assignments.filter(item => item.status !== 'declined' && (!el('pay-project').value || item.project === el('pay-project').value) && (!el('pay-staff').value || item.staff === el('pay-staff').value) && (!el('pay-month').value || item.start.slice(0,7) === el('pay-month').value));
@@ -488,8 +538,8 @@ body { margin: 16px; }
     const payable = rows.filter(item => !item.payment).reduce((sum,item) => sum+amount(item),0);
     el('pay-metrics').innerHTML = metric('工作報酬合計',money(total),'')+metric('未付款',money(payable),'')+metric('已付款',money(paid),'');
     const groups = grouped(rows);
-    el('pay-summary').innerHTML = groups.length ? groups.map(item => '<tr><td>'+escape(person(item.staff).name)+'<span class="small">'+escape(project(item.project).name)+'</span></td><td class="num">'+hours(item.minutes)+'</td><td class="num">'+money(item.total)+'</td><td class="num">'+money(item.paid)+'</td><td class="num">'+money(item.total-item.paid)+'</td></tr>').join('') : '<tr><td colspan="5" class="empty">此篩選條件沒有工作紀錄。</td></tr>';
-    el('pay-details').innerHTML = rows.length ? rows.map(item => '<tr><td>'+escape(person(item.staff).name)+'<span class="small">'+date(item.start)+' · '+escape(project(item.project).name)+'</span></td><td class="num">'+hours(duration(item))+'</td><td class="num">'+money(amount(item))+'</td><td><input type="checkbox" data-paid="'+item.id+'" '+(item.payment?'checked':'')+'></td><td><button data-pay-wa="'+item.id+'" class="wa" '+(item.payment?'':'disabled')+'>WhatsApp 通知</button></td></tr>').join('') : '<tr><td colspan="5" class="empty">沒有待結算紀錄。</td></tr>';
+    el('pay-summary').innerHTML = groups.length ? groups.map(item => '<tr><td class="cell-head">'+escape(person(item.staff).name)+'<span class="small">'+escape(project(item.project).name)+'</span></td><td class="num" data-label="工時">'+hours(item.minutes)+'</td><td class="num" data-label="項目合計">'+money(item.total)+'</td><td class="num" data-label="已付">'+money(item.paid)+'</td><td class="num" data-label="未付">'+money(item.total-item.paid)+'</td></tr>').join('') : '<tr><td colspan="5" class="empty">此篩選條件沒有工作紀錄。</td></tr>';
+    el('pay-details').innerHTML = rows.length ? rows.map(item => '<tr><td class="cell-head">'+escape(person(item.staff).name)+'<span class="small">'+date(item.start)+' · '+escape(project(item.project).name)+'</span></td><td class="num" data-label="工時">'+hours(duration(item))+'</td><td class="num" data-label="金額">'+money(amount(item))+'</td><td data-label="已付"><input type="checkbox" data-paid="'+item.id+'" '+(item.payment?'checked':'')+'></td><td class="cell-actions"><button data-pay-wa="'+item.id+'" class="wa" '+(item.payment?'':'disabled')+'>WhatsApp 通知</button></td></tr>').join('') : '<tr><td colspan="5" class="empty">沒有待結算紀錄。</td></tr>';
     el('statement').value = 'LaLaRef 工作報酬結算（示範）\n'+(el('pay-month').value || '所有月份')+' · HKD\n\n'+groups.map(item => person(item.staff).name+'｜'+project(item.project).name+'\n'+hours(item.minutes)+'｜合計 '+money(item.total)+'｜已付 '+money(item.paid)+'｜未付 '+money(item.total-item.paid)).join('\n\n')+'\n\n合計 '+money(total)+'；已登記付款 '+money(paid)+'；未付 '+money(total-paid)+'\n未核實工時屬預計金額，不代表已出糧。';
   }
   function renderAll() { refreshOptions(); renderEvents(); renderHistory(); renderBookingSync(); renderStaff(); renderPayroll(); if (waId) renderWhatsApp(); scheduleSave(); }
