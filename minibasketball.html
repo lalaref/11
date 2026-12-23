@@ -240,7 +240,12 @@ if (admin) {
 const e = s => String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const scoresBySheet = {};
 const loadedSheets = {};
+function isForfeitA(sc) { return !!sc && sc.status === 'forfeitA'; }
+function isForfeitB(sc) { return !!sc && sc.status === 'forfeitB'; }
+function isForfeit(sc) { return isForfeitA(sc) || isForfeitB(sc); }
+function aWonScore(sc) { return isForfeitB(sc) ? true : (isForfeitA(sc) ? false : (+sc.scoreA > +sc.scoreB)); }
 function decided(sc) {
+  if (isForfeit(sc)) return true;
   return !!sc && sc.scoreA !== '' && sc.scoreB !== '' && sc.scoreA !== undefined && sc.scoreB !== undefined && !isNaN(+sc.scoreA) && !isNaN(+sc.scoreB) && +sc.scoreA !== +sc.scoreB;
 }
 
@@ -259,7 +264,8 @@ function rankTeams(list, games, notes) {
       const [x, y] = rows;
       const g = games.find(g => (g.a === x.code && g.b === y.code) || (g.a === y.code && g.b === x.code));
       if (g) {
-        const xWon = g.a === x.code ? g.sa > g.sb : g.sb > g.sa;
+        const aWon = g.aWon !== undefined ? g.aWon : (g.sa > g.sb);
+        const xWon = g.a === x.code ? aWon : !aWon;
         const w = xWon ? x : y, l = xWon ? y : x, ws = Math.max(g.sa, g.sb), ls = Math.min(g.sa, g.sb);
         note(x.name + ' 與 ' + y.name + ' 同積 ' + pts + ' 分 → 規則①兩隊對賽：' + w.name + ' ' + ws + ':' + ls + ' 勝 ' + l.name + ' → ' + w.name + ' 排前');
         return xWon ? [x, y] : [y, x];
@@ -326,11 +332,12 @@ function computeDayPodium(d, scMap) {
     const mp = Object.fromEntries(r.map(x => [x.code, x]));
     gMatches(g).forEach(m => {
       const s = scMap[m.key]; if (!decided(s)) return;
-      const a = +s.scoreA, b = +s.scoreB, A = mp[m.a], B = mp[m.b]; if (!A || !B) return;
+      const a = +s.scoreA || 0, b = +s.scoreB || 0, A = mp[m.a], B = mp[m.b]; if (!A || !B) return;
       A.p++; B.p++; A.gf += a; A.ga += b; B.gf += b; B.ga += a;
-      if (a > b) { A.w++; A.pts += 3; B.l++; B.pts += 1; } else { B.w++; B.pts += 3; A.l++; A.pts += 1; }
+      if (isForfeitA(s)) { B.w++; B.pts += 3; A.l++; } else if (isForfeitB(s)) { A.w++; A.pts += 3; B.l++; }
+      else if (a > b) { A.w++; A.pts += 3; B.l++; B.pts += 1; } else { B.w++; B.pts += 3; A.l++; A.pts += 1; }
     });
-    r = rankTeams(r, gMatches(g).filter(m => decided(scMap[m.key])).map(m => ({ a: m.a, b: m.b, sa: +scMap[m.key].scoreA, sb: +scMap[m.key].scoreB })));
+    r = rankTeams(r, gMatches(g).filter(m => decided(scMap[m.key])).map(m => ({ a: m.a, b: m.b, sa: +scMap[m.key].scoreA || 0, sb: +scMap[m.key].scoreB || 0, aWon: aWonScore(scMap[m.key]) })));
     const rk = r.map(x => { const q = scMap['RANK_' + x.code]; return { row: x, pos: q && q.scoreA !== '' && !isNaN(+q.scoreA) ? +q.scoreA : null }; });
     if (rk.some(x => x.pos !== null)) r = rk.sort((a, b) => (a.pos ?? 99) - (b.pos ?? 99)).map(x => x.row);
     return r;
@@ -350,7 +357,7 @@ function computeDayPodium(d, scMap) {
     if (m) {
       const mx = matchMap[m[2]]; if (!mx || !decided(scMap[mx.key])) return null;
       const sc = scMap[mx.key];
-      return res(((+sc.scoreA > +sc.scoreB) === (m[1] === 'W')) ? mx.a : mx.b);
+      return res((aWonScore(sc) === (m[1] === 'W')) ? mx.a : mx.b);
     }
     return null;
   }
@@ -360,11 +367,12 @@ function computeDayPodium(d, scMap) {
     const mp = Object.fromEntries(r.map(x => [x.tok, x]));
     eg.match_keys.forEach(k => {
       const mx = matchMap[k], s = scMap[k]; if (!mx || !decided(s)) return;
-      const a = +s.scoreA, b = +s.scoreB, A = mp[mx.a], B = mp[mx.b]; if (!A || !B) return;
+      const a = +s.scoreA || 0, b = +s.scoreB || 0, A = mp[mx.a], B = mp[mx.b]; if (!A || !B) return;
       A.p++; B.p++; A.gf += a; A.ga += b; B.gf += b; B.ga += a;
-      if (a > b) { A.w++; A.pts += 3; B.l++; B.pts += 1; } else { B.w++; B.pts += 3; A.l++; A.pts += 1; }
+      if (isForfeitA(s)) { B.w++; B.pts += 3; A.l++; } else if (isForfeitB(s)) { A.w++; A.pts += 3; B.l++; }
+      else if (a > b) { A.w++; A.pts += 3; B.l++; B.pts += 1; } else { B.w++; B.pts += 3; A.l++; A.pts += 1; }
     });
-    r = rankTeams(r, eg.match_keys.filter(k => matchMap[k] && mp[matchMap[k].a] && mp[matchMap[k].b] && decided(scMap[k])).map(k => ({ a: mp[matchMap[k].a].code, b: mp[matchMap[k].b].code, sa: +scMap[k].scoreA, sb: +scMap[k].scoreB })));
+    r = rankTeams(r, eg.match_keys.filter(k => matchMap[k] && mp[matchMap[k].a] && mp[matchMap[k].b] && decided(scMap[k])).map(k => ({ a: mp[matchMap[k].a].code, b: mp[matchMap[k].b].code, sa: +scMap[k].scoreA || 0, sb: +scMap[k].scoreB || 0, aWon: aWonScore(scMap[k]) })));
     const rk = r.map(x => { const q = scMap['RANK_' + x.code]; return { row: x, pos: q && q.scoreA !== '' && !isNaN(+q.scoreA) ? +q.scoreA : null }; });
     if (rk.some(x => x.pos !== null)) r = rk.sort((a, b) => (a.pos ?? 99) - (b.pos ?? 99)).map(x => x.row);
     return r;
@@ -372,7 +380,7 @@ function computeDayPodium(d, scMap) {
   function out(key, win) {
     const mx = matchMap[key]; if (!mx || !decided(scMap[key])) return null;
     const sc = scMap[key];
-    return res(((+sc.scoreA > +sc.scoreB) === win) ? mx.a : mx.b);
+    return res((aWonScore(sc) === win) ? mx.a : mx.b);
   }
   const isReady = !!loadedSheets[d.sheet];
   const cell = (p, c) => '<td class="' + (p ? c : 'pt-dash') + '">' + (p ? e(p.name) : (isReady ? '—' : '載入中…')) + '</td>';

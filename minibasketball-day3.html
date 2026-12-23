@@ -188,10 +188,16 @@ DAY.divisions.forEach(d => {
   });
 });
 
+function isForfeitA(sc) { return !!sc && sc.status === 'forfeitA'; }
+function isForfeitB(sc) { return !!sc && sc.status === 'forfeitB'; }
+function isForfeit(sc) { return isForfeitA(sc) || isForfeitB(sc); }
+function aWonScore(sc) { return isForfeitB(sc) ? true : (isForfeitA(sc) ? false : (+sc.scoreA > +sc.scoreB)); }
 function decided(sc) {
+  if (isForfeit(sc)) return true;
   return !!sc && sc.scoreA !== '' && sc.scoreB !== '' && sc.scoreA !== undefined && sc.scoreB !== undefined && !isNaN(+sc.scoreA) && !isNaN(+sc.scoreB) && +sc.scoreA !== +sc.scoreB;
 }
 function isDraw(sc) {
+  if (isForfeit(sc)) return false;
   return !!sc && sc.scoreA !== '' && sc.scoreB !== '' && sc.scoreA !== undefined && sc.scoreB !== undefined && !isNaN(+sc.scoreA) && !isNaN(+sc.scoreB) && +sc.scoreA === +sc.scoreB;
 }
 function shortCode(key) {
@@ -227,9 +233,11 @@ function rankTeams(list, games, notes) {
       const [x, y] = rows;
       const g = games.find(g => (g.a === x.code && g.b === y.code) || (g.a === y.code && g.b === x.code));
       if (g) {
-        const xWon = g.a === x.code ? g.sa > g.sb : g.sb > g.sa;
+        const aWon = g.aWon !== undefined ? g.aWon : (g.sa > g.sb);
+        const xWon = g.a === x.code ? aWon : !aWon;
         const w = xWon ? x : y, l = xWon ? y : x, ws = Math.max(g.sa, g.sb), ls = Math.min(g.sa, g.sb);
-        note(x.name + ' 與 ' + y.name + ' 同積 ' + pts + ' 分 → 規則①兩隊對賽：' + w.name + ' ' + ws + ':' + ls + ' 勝 ' + l.name + ' → ' + w.name + ' 排前');
+        const tag = g.ff ? '（對方棄權）' : (' ' + ws + ':' + ls);
+        note(x.name + ' 與 ' + y.name + ' 同積 ' + pts + ' 分 → 規則①兩隊對賽：' + w.name + tag + ' 勝 ' + l.name + ' → ' + w.name + ' 排前');
         return xWon ? [x, y] : [y, x];
       }
       const f = fallback(rows);
@@ -289,14 +297,16 @@ function groupRows(g) {
   ms.forEach(m => {
     const s = scores[m.key];
     if (!decided(s)) return;
-    const a = +s.scoreA, b = +s.scoreB, A = map[m.a], B = map[m.b];
+    const a = +s.scoreA || 0, b = +s.scoreB || 0, A = map[m.a], B = map[m.b];
     if (!A || !B) return;
     A.p++; B.p++; A.gf += a; A.ga += b; B.gf += b; B.ga += a;
-    if (a > b) { A.w++; A.pts += 3; B.l++; B.pts += 1; }
+    if (isForfeitA(s)) { B.w++; B.pts += 3; A.l++; }
+    else if (isForfeitB(s)) { A.w++; A.pts += 3; B.l++; }
+    else if (a > b) { A.w++; A.pts += 3; B.l++; B.pts += 1; }
     else { B.w++; B.pts += 3; A.l++; A.pts += 1; }
   });
   const tn_ = [];
-  r = rankTeams(r, ms.filter(m => decided(scores[m.key])).map(m => ({ a: m.a, b: m.b, sa: +scores[m.key].scoreA, sb: +scores[m.key].scoreB })), tn_);
+  r = rankTeams(r, ms.filter(m => decided(scores[m.key])).map(m => ({ a: m.a, b: m.b, sa: +scores[m.key].scoreA || 0, sb: +scores[m.key].scoreB || 0, aWon: aWonScore(scores[m.key]), ff: isForfeit(scores[m.key]) })), tn_);
   tieNotesMap[g] = tn_;
   const ranked = r.map(x => {
     const q = scores['RANK_' + x.code];
@@ -330,14 +340,16 @@ function extraGroupRows(egId) {
   ms.forEach(m => {
     const s = scores[m.key];
     if (!decided(s)) return;
-    const a = +s.scoreA, b = +s.scoreB, A = byTok[m.a], B = byTok[m.b];
+    const a = +s.scoreA || 0, b = +s.scoreB || 0, A = byTok[m.a], B = byTok[m.b];
     if (!A || !B) return;
     A.p++; B.p++; A.gf += a; A.ga += b; B.gf += b; B.ga += a;
-    if (a > b) { A.w++; A.pts += 3; B.l++; B.pts += 1; }
+    if (isForfeitA(s)) { B.w++; B.pts += 3; A.l++; }
+    else if (isForfeitB(s)) { A.w++; A.pts += 3; B.l++; }
+    else if (a > b) { A.w++; A.pts += 3; B.l++; B.pts += 1; }
     else { B.w++; B.pts += 3; A.l++; A.pts += 1; }
   });
   const tn_ = [];
-  r = rankTeams(r, ms.filter(m => decided(scores[m.key]) && byTok[m.a] && byTok[m.b]).map(m => ({ a: byTok[m.a].code, b: byTok[m.b].code, sa: +scores[m.key].scoreA, sb: +scores[m.key].scoreB })), tn_);
+  r = rankTeams(r, ms.filter(m => decided(scores[m.key]) && byTok[m.a] && byTok[m.b]).map(m => ({ a: byTok[m.a].code, b: byTok[m.b].code, sa: +scores[m.key].scoreA || 0, sb: +scores[m.key].scoreB || 0, aWon: aWonScore(scores[m.key]), ff: isForfeit(scores[m.key]) })), tn_);
   tieNotesMap[egId] = tn_;
   const ranked = r.map(x => {
     const q = scores['RANK_' + x.code];
@@ -389,7 +401,7 @@ function resolveTeam(t) {
     const lbl = shortCode(m[2]) + (wantWin ? ' 勝方' : ' 負方');
     if (!src || !decided(scores[src.key])) return { code: lbl, name: '等待 ' + shortCode(m[2]) + ' 賽果', pending: true };
     const sc = scores[src.key];
-    const aWins = +sc.scoreA > +sc.scoreB;
+    const aWins = aWonScore(sc);
     return resolveTeam((aWins === wantWin) ? src.a : src.b);
   }
   return { code: t, name: '待定', pending: true };
@@ -399,7 +411,7 @@ function outcome(key, win) {
   const mx = matchMap[key];
   if (!mx || !decided(scores[key])) return null;
   const sc = scores[key];
-  const aWins = +sc.scoreA > +sc.scoreB;
+  const aWins = aWonScore(sc);
   const res = resolveTeam((aWins === win) ? mx.a : mx.b);
   return res.pending ? null : res;
 }
@@ -415,6 +427,8 @@ function stageStyle(kind) {
 }
 
 function scoreText(s) {
+  if (isForfeitA(s)) return '<span class="sbox sb-done" title="左方棄權（0分）"><b class="sl" style="color:#b91c1c;font-size:.78em">棄權</b><i>:</i><b class="sw">' + e(s.scoreB || '20') + '</b></span>';
+  if (isForfeitB(s)) return '<span class="sbox sb-done" title="右方棄權（0分）"><b class="sw">' + e(s.scoreA || '20') + '</b><i>:</i><b class="sl" style="color:#b91c1c;font-size:.78em">棄權</b></span>';
   const has = s && s.scoreA !== undefined && s.scoreA !== '' && s.scoreB !== undefined && s.scoreB !== '';
   if (!has) return '<span class="sbox sb-empty" title="未有賽果"><b>–</b><i>:</i><b>–</b></span>';
   if (isDraw(s)) return '<span class="sbox sb-warn" title="不設平手，請互射黃金罰球"><b>' + e(s.scoreA) + '</b><i>:</i><b>' + e(s.scoreB) + '</b><em>⚠️</em></span>';
@@ -518,7 +532,7 @@ function bkSf(key, label) {
   const w = done ? (outcome(key, true) ? outcome(key, true).name : '') : '';
   return '<div style="height:118px;display:flex;align-items:center"><div class="bk-conn-h"></div><div class="bk-sf">' +
     '<div class="bk-sf-lbl">' + e(label) + ' · ' + e(shortCode(key)) + '</div>' +
-    '<div class="bk-sf-sub">' + (done ? e(sc.scoreA) + ' – ' + e(sc.scoreB) : e(mx.time)) + '</div>' +
+    '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄權 – ' + e(sc.scoreB || '20') : isForfeitB(sc) ? e(sc.scoreA || '20') + ' – 棄權' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
     (w ? '<div class="bk-sf-winner">→ ' + e(w) + '</div>' : '') +
     '</div></div>';
 }
@@ -543,7 +557,7 @@ function renderBracket(b) {
       '<div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0">' + bkSf(b.s1, '準決賽①') + bkSf(b.s2, '準決賽②') + '</div>' +
       '<div style="flex-shrink:0"><div class="bk-conn" style="height:252px"><div class="bk-ct"></div><div class="bk-cb"></div></div></div>' +
       '<div style="height:252px;display:flex;align-items:center;flex-shrink:0"><div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">決賽 · ' + e(shortCode(b.fin)) + '</div>' +
-      '<div class="bk-sf-sub">' + (fDone ? e(fs.scoreA) + ' – ' + e(fs.scoreB) : e(FX.time)) + '</div>' +
+      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄權 – ' + e(fs.scoreB || '20') : isForfeitB(fs) ? e(fs.scoreA || '20') + ' – 棄權' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
       '<div class="bk-final-winner">' + (fw ? '🏅 ' + e(fw.name) : '待決賽完成') + '</div></div></div>' +
       '</div>' + thirdBar(b.third) + '</div>';
   }
@@ -554,7 +568,7 @@ function renderBracket(b) {
       '<div class="bk-pair">' + bkBox(FX.a) + bkBox(FX.b) + '</div>' +
       '<div class="bk-conn" style="height:118px"><div class="bk-ct"></div><div class="bk-cb"></div></div>' +
       '<div style="height:118px;display:flex;align-items:center;flex-shrink:0"><div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">決賽 · ' + e(shortCode(b.fin)) + '</div>' +
-      '<div class="bk-sf-sub">' + (fDone ? e(fs.scoreA) + ' – ' + e(fs.scoreB) : e(FX.time)) + '</div>' +
+      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄權 – ' + e(fs.scoreB || '20') : isForfeitB(fs) ? e(fs.scoreA || '20') + ' – 棄權' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
       '<div class="bk-final-winner">' + (fw ? '🏅 ' + e(fw.name) : '待決賽完成') + '</div></div></div>' +
       '</div>' + thirdBar(b.third) + '</div>';
   }
@@ -564,7 +578,7 @@ function renderBracket(b) {
       return '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
         '<div class="bk-pair">' + bkBox(mx.a) + bkBox(mx.b) + '</div>' +
         '<div class="bk-sf" style="width:120px"><div class="bk-sf-lbl">' + e(mx.stage) + ' · ' + e(shortCode(k)) + '</div>' +
-        '<div class="bk-sf-sub">' + (done ? e(sc.scoreA) + ' – ' + e(sc.scoreB) : e(mx.time)) + '</div>' +
+        '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄權 – ' + e(sc.scoreB || '20') : isForfeitB(sc) ? e(sc.scoreA || '20') + ' – 棄權' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
         (w ? '<div class="bk-sf-winner">D1→ ' + e(w.name) + '</div>' : '') + '</div></div>';
     }).join('');
     return '<div class="bk-outer ' + b.cls + '"><div class="bk-sub-label">' + e(b.title) + '</div><div class="bk" style="gap:14px">' + cards + '</div></div>';
@@ -756,14 +770,34 @@ function bindMatchEdits() {
       }
       const leftLabel = ra.pending ? ra.code : ra.name;
       const rightLabel = rb.pending ? rb.code : rb.name;
-      const a = prompt('#' + shortCode(k) + ' 左方比分（' + leftLabel + '）', s.scoreA ?? '');
+      const isFF = v => /^(f|ff|forfeit|棄權)$/i.test(String(v || '').trim());
+      const defA = isForfeitA(s) ? 'F' : (s.scoreA ?? '');
+      const defB = isForfeitB(s) ? 'F' : (s.scoreB ?? '');
+      let a = prompt('#' + shortCode(k) + ' 左方比分（' + leftLabel + '）\n輸入 0–99；輸入 F 代表棄權（0分）；留空清除', defA);
       if (a === null) return;
-      const b = prompt('#' + shortCode(k) + ' 右方比分（' + rightLabel + '）', s.scoreB ?? '');
-      if (b === null) return;
-      if ((a !== '' && !/^\d{1,2}$/.test(a)) || (b !== '' && !/^\d{1,2}$/.test(b))) return alert('請輸入 0–99');
-      if (a !== '' && b !== '' && +a === +b) return alert('不設平手，請以黃金罰球分勝負後輸入有勝負的比分');
-      if ((a === '' || b === '') && a !== b) return alert('請同時輸入兩隊比分，或同時留空以清除');
-      const status = a !== '' && b !== '' ? 'completed' : 'scheduled';
+      a = a.trim();
+      let b, status;
+      if (isFF(a)) {
+        b = prompt('已標記左方（' + leftLabel + '）棄權（0分）。\n請確認右方（' + rightLabel + '）得分（預設 20）：', isForfeitA(s) ? (s.scoreB || '20') : '20');
+        if (b === null) return;
+        b = b.trim() || '20';
+        if (!/^\d{1,2}$/.test(b)) return alert('請輸入 0–99');
+        a = '0'; status = 'forfeitA';
+      } else {
+        b = prompt('#' + shortCode(k) + ' 右方比分（' + rightLabel + '）\n輸入 0–99；輸入 F 代表棄權（0分）；留空清除', defB);
+        if (b === null) return;
+        b = b.trim();
+        if (isFF(b)) {
+          if (a === '') a = '20';
+          if (!/^\d{1,2}$/.test(a)) return alert('請輸入 0–99');
+          b = '0'; status = 'forfeitB';
+        } else {
+          if ((a !== '' && !/^\d{1,2}$/.test(a)) || (b !== '' && !/^\d{1,2}$/.test(b))) return alert('請輸入 0–99，或輸入 F 代表棄權');
+          if (a !== '' && b !== '' && +a === +b) return alert('不設平手，請以黃金罰球分勝負後輸入有勝負的比分');
+          if ((a === '' || b === '') && a !== b) return alert('請同時輸入兩隊比分，或同時留空以清除');
+          status = a !== '' && b !== '' ? 'completed' : 'scheduled';
+        }
+      }
       scores[k] = { scoreA: a, scoreB: b, status };
       render();
       fetch(API + '?' + new URLSearchParams({ action: 'update', pw: PW, sheet: SHEET, key: k, teamA: leftLabel, teamB: rightLabel, scoreA: a, scoreB: b, status })).then(load);
