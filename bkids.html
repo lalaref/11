@@ -263,7 +263,7 @@ function forfeitSide(sc){return sc&&sc.status==='forfeitA'?'A':sc&&sc.status==='
 function winnerSide(sc){let ff=forfeitSide(sc);if(ff==='A')return 'B';if(ff==='B')return 'A';if(!sc||sc.scoreA===''||sc.scoreB===''||sc.scoreA===undefined||sc.scoreB===undefined||isNaN(+sc.scoreA)||isNaN(+sc.scoreB)||+sc.scoreA===+sc.scoreB)return null;return +sc.scoreA>+sc.scoreB?'A':'B'}
 function decided(sc){return winnerSide(sc)!==null}
 function isDraw(sc){return !forfeitSide(sc)&&!!sc&&sc.scoreA!==''&&sc.scoreB!==''&&sc.scoreA!==undefined&&sc.scoreB!==undefined&&!isNaN(+sc.scoreA)&&!isNaN(+sc.scoreB)&&+sc.scoreA===+sc.scoreB}
-function shortScore(sc){let ff=forfeitSide(sc);if(ff==='A')return '棄權 – 勝';if(ff==='B')return '勝 – 棄權';return sc.scoreA+' – '+sc.scoreB}
+function shortScore(sc){let ff=forfeitSide(sc);if(ff==='A')return '棄權 – '+(+sc.scoreB>0?sc.scoreB:'勝');if(ff==='B')return (+sc.scoreA>0?sc.scoreA:'勝')+' – 棄權';return sc.scoreA+' – '+sc.scoreB}
 function played(key){return decided(scores[key])}
 function groupMatches(divId,g){return F.filter(x=>x[3]===divId&&x[6].includes('小組賽')&&x[4].startsWith(divId+':'+g))}
 function groupDone(divId,g){let ms=groupMatches(divId,g);return ms.length>0&&ms.every(x=>decided(scores[x[1]]))}
@@ -278,12 +278,11 @@ function rows(divId,g){
     let s=scores[x[1]],ws=winnerSide(s);if(!ws)return;
     let ff=forfeitSide(s),A=map[x[4]],B=map[x[5]];
     if(!A||!B)return;
-    A.p++;B.p++;
+    let a=+s.scoreA||0,b=+s.scoreB||0;
+    A.p++;B.p++;A.gf+=a;A.ga+=b;B.gf+=b;B.ga+=a;
     if(ff==='A'){B.w++;B.pts+=2;A.l++;A.ff++}
     else if(ff==='B'){A.w++;A.pts+=2;B.l++;B.ff++}
     else{
-      let a=+s.scoreA,b=+s.scoreB;
-      A.gf+=a;A.ga+=b;B.gf+=b;B.ga+=a;
       if(ws==='A'){A.w++;A.pts+=2;B.l++;B.pts+=1}else{B.w++;B.pts+=2;A.l++;A.pts+=1}
     }
   });
@@ -328,11 +327,11 @@ function poolStandings(divId,tier){
     let s=scores[k],ws=winnerSide(s);if(!ws)return;
     let x=F_MAP[k],ff=forfeitSide(s),A=map[x[4]],B=map[x[5]];
     if(!A||!B)return;
+    let a=+s.scoreA||0,b=+s.scoreB||0;
+    A.gf+=a;A.ga+=b;B.gf+=b;B.ga+=a;
     if(ff==='A'){B.w++;B.pts+=2;A.l++;A.ff++}
     else if(ff==='B'){A.w++;A.pts+=2;B.l++;B.ff++}
     else{
-      let a=+s.scoreA,b=+s.scoreB;
-      A.gf+=a;A.ga+=b;B.gf+=b;B.ga+=a;
       if(ws==='A'){A.w++;A.pts+=2;B.l++;B.pts+=1}else{B.w++;B.pts+=2;A.l++;A.pts+=1}
     }
   });
@@ -397,8 +396,8 @@ function render(){
   }
   function scoreText(s){
     let ff=forfeitSide(s);
-    if(ff==='A')return '<span class="sbox sb-ff" title="左方棄權（0分積分）"><b class="sl">棄</b><i>:</i><b class="sw">勝</b></span>';
-    if(ff==='B')return '<span class="sbox sb-ff" title="右方棄權（0分積分）"><b class="sw">勝</b><i>:</i><b class="sl">棄</b></span>';
+    if(ff==='A')return '<span class="sbox sb-ff" title="左方棄權（0分積分）"><b class="sl">棄</b><i>:</i><b class="sw">'+(+s.scoreB>0?e(s.scoreB):'勝')+'</b></span>';
+    if(ff==='B')return '<span class="sbox sb-ff" title="右方棄權（0分積分）"><b class="sw">'+(+s.scoreA>0?e(s.scoreA):'勝')+'</b><i>:</i><b class="sl">棄</b></span>';
     let has=s.scoreA!==undefined&&s.scoreA!==''&&s.scoreB!==undefined&&s.scoreB!=='';
     if(!has)return '<span class="sbox sb-empty" title="未有賽果"><b>–</b><i>:</i><b>–</b></span>';
     if(isDraw(s))return '<span class="sbox sb-warn" title="不設平手，此比分無效"><b>'+e(s.scoreA)+'</b><i>:</i><b>'+e(s.scoreB)+'</b><em>⚠️</em></span>';
@@ -601,11 +600,18 @@ function setScoreMode(mode){
   editMode=mode;
   document.querySelectorAll('.sc-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
   const ia=document.getElementById('sc-a'),ib=document.getElementById('sc-b'),hint=document.getElementById('sc-hint');
-  const isFF=mode==='forfeitA'||mode==='forfeitB';
-  ia.disabled=isFF;ib.disabled=isFF;
-  if(mode==='forfeitA'){ia.value='0';ib.value='0';hint.textContent='左方棄權（0分積分），右方判勝（2分積分）'}
-  else if(mode==='forfeitB'){ia.value='0';ib.value='0';hint.textContent='右方棄權（0分積分），左方判勝（2分積分）'}
-  else{hint.textContent='輸入兩隊比分（0–99，不設平手）；勝方 2 分、負方 1 分'}
+  if(mode==='forfeitA'){
+    ia.disabled=true;ia.value='0';
+    ib.disabled=false;
+    hint.textContent='左方棄權（0分積分），可輸入右方最後得分（例如 20，留空則為 0）';
+  }else if(mode==='forfeitB'){
+    ib.disabled=true;ib.value='0';
+    ia.disabled=false;
+    hint.textContent='右方棄權（0分積分），可輸入左方最後得分（例如 20，留空則為 0）';
+  }else{
+    ia.disabled=false;ib.disabled=false;
+    hint.textContent='輸入兩隊比分（0–99，不設平手）；勝方 2 分、負方 1 分';
+  }
 }
 function openScoreModal(k){
   const s=scores[k]||{},mx=F_MAP[k];
@@ -616,12 +622,12 @@ function openScoreModal(k){
   document.getElementById('sc-left-name').textContent=(a.shortCode?a.shortCode+' ':'')+a.name;
   document.getElementById('sc-right-name').textContent=(b.shortCode?b.shortCode+' ':'')+b.name;
   const mode=forfeitSide(s)==='A'?'forfeitA':forfeitSide(s)==='B'?'forfeitB':'completed';
-  document.getElementById('sc-a').value=mode==='completed'?(s.scoreA??''):'0';
-  document.getElementById('sc-b').value=mode==='completed'?(s.scoreB??''):'0';
+  document.getElementById('sc-a').value=mode==='forfeitA'?'0':(s.scoreA??'');
+  document.getElementById('sc-b').value=mode==='forfeitB'?'0':(s.scoreB??'');
   setScoreMode(mode);
   const ov=document.getElementById('sc-modal-overlay');
   ov.inert=false;ov.classList.add('open');ov.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-  if(mode==='completed')window.requestAnimationFrame(()=>document.getElementById('sc-a').focus());
+  window.requestAnimationFrame(()=>document.getElementById(mode==='forfeitA'?'sc-b':'sc-a').focus());
 }
 function closeScoreModal(){
   const ov=document.getElementById('sc-modal-overlay');if(!ov)return;
@@ -643,8 +649,15 @@ function initScoreModal(){
     if(!editKey)return;
     const k=editKey;
     let a=document.getElementById('sc-a').value.trim(),b=document.getElementById('sc-b').value.trim(),status=editMode;
-    if(editMode==='forfeitA'||editMode==='forfeitB'){a='0';b='0'}
-    else{
+    if(editMode==='forfeitA'){
+      a='0';
+      if(b==='')b='0';
+      if(!/^\d{1,2}$/.test(b))return alert('請輸入 0–99');
+    }else if(editMode==='forfeitB'){
+      b='0';
+      if(a==='')a='0';
+      if(!/^\d{1,2}$/.test(a))return alert('請輸入 0–99');
+    }else{
       if((a!==''&&!/^\d{1,2}$/.test(a))||(b!==''&&!/^\d{1,2}$/.test(b)))return alert('請輸入 0–99');
       if(a!==''&&b!==''&&+a===+b)return alert('不設平手，請輸入有勝負的比分');
       if((a===''||b==='')&&a!==b)return alert('請同時輸入兩隊比分，或按「清除賽果」');

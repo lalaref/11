@@ -443,8 +443,8 @@ function stageStyle(kind) {
 }
 
 function scoreText(s) {
-  if (isForfeitA(s)) return '<span class="sbox sb-ff" title="左方棄權（0分積分）"><b class="sl">棄</b><i>:</i><b class="sw">勝</b></span>';
-  if (isForfeitB(s)) return '<span class="sbox sb-ff" title="右方棄權（0分積分）"><b class="sw">勝</b><i>:</i><b class="sl">棄</b></span>';
+  if (isForfeitA(s)) return '<span class="sbox sb-ff" title="左方棄權（0分積分）"><b class="sl">棄</b><i>:</i><b class="sw">' + (+s.scoreB > 0 ? e(s.scoreB) : '勝') + '</b></span>';
+  if (isForfeitB(s)) return '<span class="sbox sb-ff" title="右方棄權（0分積分）"><b class="sw">' + (+s.scoreA > 0 ? e(s.scoreA) : '勝') + '</b><i>:</i><b class="sl">棄</b></span>';
   const has = s && s.scoreA !== undefined && s.scoreA !== '' && s.scoreB !== undefined && s.scoreB !== '';
   if (!has) return '<span class="sbox sb-empty" title="未有賽果"><b>–</b><i>:</i><b>–</b></span>';
   if (isDraw(s)) return '<span class="sbox sb-warn" title="不設平手，請互射黃金罰球"><b>' + e(s.scoreA) + '</b><i>:</i><b>' + e(s.scoreB) + '</b><em>⚠️</em></span>';
@@ -548,7 +548,7 @@ function bkSf(key, label) {
   const w = done ? (outcome(key, true) ? outcome(key, true).name : '') : '';
   return '<div style="height:118px;display:flex;align-items:center"><div class="bk-conn-h"></div><div class="bk-sf">' +
     '<div class="bk-sf-lbl">' + e(label) + ' · ' + e(shortCode(key)) + '</div>' +
-    '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄 – 勝' : isForfeitB(sc) ? '勝 – 棄' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
+    '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄 – ' + (+sc.scoreB > 0 ? e(sc.scoreB) : '勝') : isForfeitB(sc) ? (+sc.scoreA > 0 ? e(sc.scoreA) : '勝') + ' – 棄' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
     (w ? '<div class="bk-sf-winner">→ ' + e(w) + '</div>' : '') +
     '</div></div>';
 }
@@ -573,7 +573,7 @@ function renderBracket(b) {
       '<div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0">' + bkSf(b.s1, '準決賽①') + bkSf(b.s2, '準決賽②') + '</div>' +
       '<div style="flex-shrink:0"><div class="bk-conn" style="height:252px"><div class="bk-ct"></div><div class="bk-cb"></div></div></div>' +
       '<div style="height:252px;display:flex;align-items:center;flex-shrink:0"><div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">決賽 · ' + e(shortCode(b.fin)) + '</div>' +
-      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄 – 勝' : isForfeitB(fs) ? '勝 – 棄' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
+      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄 – ' + (+fs.scoreB > 0 ? e(fs.scoreB) : '勝') : isForfeitB(fs) ? (+fs.scoreA > 0 ? e(fs.scoreA) : '勝') + ' – 棄' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
       '<div class="bk-final-winner">' + (fw ? '🏅 ' + e(fw.name) : '待決賽完成') + '</div></div></div>' +
       '</div>' + thirdBar(b.third) + '</div>';
   }
@@ -584,7 +584,7 @@ function renderBracket(b) {
       '<div class="bk-pair">' + bkBox(FX.a) + bkBox(FX.b) + '</div>' +
       '<div class="bk-conn" style="height:118px"><div class="bk-ct"></div><div class="bk-cb"></div></div>' +
       '<div style="height:118px;display:flex;align-items:center;flex-shrink:0"><div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">決賽 · ' + e(shortCode(b.fin)) + '</div>' +
-      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄 – 勝' : isForfeitB(fs) ? '勝 – 棄' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
+      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄 – ' + (+fs.scoreB > 0 ? e(fs.scoreB) : '勝') : isForfeitB(fs) ? (+fs.scoreA > 0 ? e(fs.scoreA) : '勝') + ' – 棄' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
       '<div class="bk-final-winner">' + (fw ? '🏅 ' + e(fw.name) : '待決賽完成') + '</div></div></div>' +
       '</div>' + thirdBar(b.third) + '</div>';
   }
@@ -594,7 +594,7 @@ function renderBracket(b) {
       return '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
         '<div class="bk-pair">' + bkBox(mx.a) + bkBox(mx.b) + '</div>' +
         '<div class="bk-sf" style="width:120px"><div class="bk-sf-lbl">' + e(mx.stage) + ' · ' + e(shortCode(k)) + '</div>' +
-        '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄 – 勝' : isForfeitB(sc) ? '勝 – 棄' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
+        '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄 – ' + (+sc.scoreB > 0 ? e(sc.scoreB) : '勝') : isForfeitB(sc) ? (+sc.scoreA > 0 ? e(sc.scoreA) : '勝') + ' – 棄' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
         (w ? '<div class="bk-sf-winner">D1→ ' + e(w.name) + '</div>' : '') + '</div></div>';
     }).join('');
     return '<div class="bk-outer ' + b.cls + '"><div class="bk-sub-label">' + e(b.title) + '</div><div class="bk" style="gap:14px">' + cards + '</div></div>';
@@ -780,11 +780,17 @@ function setScoreMode(mode) {
   editMode = mode;
   document.querySelectorAll('.sc-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
   const ia = document.getElementById('sc-a'), ib = document.getElementById('sc-b'), hint = document.getElementById('sc-hint');
-  const isFF = mode === 'forfeitA' || mode === 'forfeitB';
-  ia.disabled = isFF; ib.disabled = isFF;
-  if (mode === 'forfeitA') { ia.value = '0'; ib.value = '0'; hint.textContent = '左方棄權（0分積分），右方判勝（3分積分）'; }
-  else if (mode === 'forfeitB') { ia.value = '0'; ib.value = '0'; hint.textContent = '右方棄權（0分積分），左方判勝（3分積分）'; }
-  else { hint.textContent = '輸入兩隊比分（0–99，不設平手）；勝方 3 分、負方 1 分'; }
+  ia.disabled = mode === 'forfeitA';
+  ib.disabled = mode === 'forfeitB';
+  if (mode === 'forfeitA') {
+    ia.value = '0';
+    hint.textContent = '左方棄權（0分積分），右方判勝（3分積分）；可於右格輸入勝方最終得分';
+  } else if (mode === 'forfeitB') {
+    ib.value = '0';
+    hint.textContent = '右方棄權（0分積分），左方判勝（3分積分）；可於左格輸入勝方最終得分';
+  } else {
+    hint.textContent = '輸入兩隊比分（0–99，不設平手）；勝方 3 分、負方 1 分';
+  }
 }
 function openScoreModal(k) {
   const s = scores[k] || {}, mx = matchMap[k];
@@ -800,12 +806,12 @@ function openScoreModal(k) {
   document.getElementById('sc-left-name').textContent = leftLabel;
   document.getElementById('sc-right-name').textContent = rightLabel;
   const mode = isForfeitA(s) ? 'forfeitA' : isForfeitB(s) ? 'forfeitB' : 'completed';
-  document.getElementById('sc-a').value = mode === 'completed' ? (s.scoreA ?? '') : '0';
-  document.getElementById('sc-b').value = mode === 'completed' ? (s.scoreB ?? '') : '0';
+  document.getElementById('sc-a').value = mode === 'forfeitA' ? '0' : (s.scoreA ?? '');
+  document.getElementById('sc-b').value = mode === 'forfeitB' ? '0' : (s.scoreB ?? '');
   setScoreMode(mode);
   const ov = document.getElementById('sc-modal-overlay');
   ov.inert = false; ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
-  if (mode === 'completed') requestAnimationFrame(() => document.getElementById('sc-a').focus());
+  requestAnimationFrame(() => document.getElementById(mode === 'forfeitA' ? 'sc-b' : 'sc-a').focus());
 }
 function closeScoreModal() {
   const ov = document.getElementById('sc-modal-overlay'); if (!ov) return;
@@ -830,7 +836,15 @@ function initScoreModal() {
     const k = editKey, mx = matchMap[k], ra = resolveTeam(mx.a), rb = resolveTeam(mx.b);
     const leftLabel = ra.pending ? ra.code : ra.name, rightLabel = rb.pending ? rb.code : rb.name;
     let a = document.getElementById('sc-a').value.trim(), b = document.getElementById('sc-b').value.trim(), status = editMode;
-    if (editMode === 'forfeitA' || editMode === 'forfeitB') { a = '0'; b = '0'; }
+    if (editMode === 'forfeitA') {
+      a = '0';
+      if (b === '') b = '0';
+      if (!/^\d{1,2}$/.test(b)) return alert('請輸入 0–99');
+    } else if (editMode === 'forfeitB') {
+      b = '0';
+      if (a === '') a = '0';
+      if (!/^\d{1,2}$/.test(a)) return alert('請輸入 0–99');
+    }
     else {
       if ((a !== '' && !/^\d{1,2}$/.test(a)) || (b !== '' && !/^\d{1,2}$/.test(b))) return alert('請輸入 0–99');
       if (a !== '' && b !== '' && +a === +b) return alert('不設平手，請以黃金罰球分勝負後輸入有勝負的比分');
