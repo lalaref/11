@@ -65,6 +65,22 @@ table.st td,table.st th{text-align:center}table.st td:nth-child(2),table.st th:n
 .sb-done .sw{color:#14532d;text-shadow:0 1px 0 #fff8}.sb-done .sl{opacity:.5;font-weight:800}
 .sb-empty{background:#ffffff80;border:2px dashed #cba77c;color:#b3a291;font-weight:800;box-shadow:none}
 .sb-warn{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.sb-ff{background:linear-gradient(180deg,#fff1f2,#ffe4e6);border-color:#e11d48;color:#881337}.sb-ff .sw{color:#14532d}.sb-ff .sl{color:#be123c;font-weight:900}
+.ff-tag{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-size:.72em;font-weight:900;vertical-align:middle}
+.sc-modal{background:#fffdf5;border-radius:20px;box-shadow:0 8px 40px #0005;width:100%;max-width:440px;overflow:hidden;animation:ptSlideIn .2s ease}
+.sc-modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.sc-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;font-weight:800;font-size:.92rem;color:#514438}
+.sc-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sc-mode-btn{border:1.5px solid #d4a574;border-radius:10px;padding:8px 6px;background:#fff;color:#6e5a47;font-family:inherit;font-size:.78rem;font-weight:800;cursor:pointer;line-height:1.25}
+.sc-mode-btn.active{background:#bc8048;color:#fff;border-color:#bc8048}
+.sc-mode-btn.ff.active{background:#dc2626;color:#fff;border-color:#dc2626}
+.sc-inputs{display:flex;align-items:center;justify-content:center;gap:12px}
+.sc-inputs input{width:84px;padding:10px 8px;border:2px solid #d4a574;border-radius:12px;font-size:1.4rem;font-weight:900;text-align:center;color:#514438;background:#fff}
+.sc-inputs input:disabled{background:#f3ede4;color:#a89b8c;border-color:#ddd2c4}
+.sc-hint{font-size:.76rem;color:#8a6d4b;text-align:center;min-height:1.2em}
+.sc-actions{display:flex;gap:8px;justify-content:flex-end}
+.sc-actions button{border:0;border-radius:10px;padding:9px 15px;font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.sc-save{background:#15803d;color:#fff}.sc-clear{background:#fee2e2;color:#b91c1c;margin-right:auto}.sc-cancel{background:#e5e7eb;color:#374151}
 .editable .result{border-bottom:0}.editable .sbox{outline:2px dashed #c98b00;outline-offset:3px}.editable:hover .sbox{transform:scale(1.05);transition:transform .12s}
 .court-zone table th:nth-child(4){text-align:center}
 @media(max-width:680px){.court-zone tbody td.result{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px 2px;border-top:1px dashed #cba77c88;text-align:left}.court-zone .result::before{content:'賽果';color:#8d7965;font-weight:800;font-size:.82rem}.sbox{min-width:132px;font-size:1.55rem;padding:8px 16px}}
@@ -89,6 +105,7 @@ table.st td,table.st th{text-align:center}table.st td:nth-child(2),table.st th:n
 </main>
 <button class="top" type="button" onclick="window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0" aria-label="返回頂部">↑</button><button id="podium-trigger" class="podium-fab" type="button" aria-label="開啟賽果" aria-haspopup="dialog" aria-controls="pt-modal-overlay">🏅 賽果</button><a class="wa" href="https://wa.me/85284828484?text=你好！我想查詢球證/裁判服務" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a>
 <div class="pt-modal-overlay" id="pt-modal-overlay" aria-hidden="true"><div class="pt-modal" role="dialog" aria-modal="true" aria-labelledby="pt-modal-title"><div class="pt-modal-header"><span class="pt-modal-title" id="pt-modal-title">🏅 賽果／頒獎台</span><button id="pt-modal-close" class="pt-modal-close" type="button" aria-label="關閉">&times;</button></div><div class="pt-modal-body"><table class="pt-table"><thead><tr><th>組別</th><th>🥇 冠軍</th><th>🥈 亞軍</th><th>🥉 季軍</th></tr></thead><tbody id="pt-body"></tbody></table></div></div></div>
+<div class="pt-modal-overlay" id="sc-modal-overlay" aria-hidden="true"><div class="sc-modal" role="dialog" aria-modal="true" aria-labelledby="sc-modal-title"><div class="pt-modal-header"><span class="pt-modal-title" id="sc-modal-title">✏️ 更新賽果</span><button id="sc-modal-close" class="pt-modal-close" type="button" aria-label="關閉">&times;</button></div><div class="sc-modal-body"><div class="sc-teams"><span id="sc-left-name"></span><span class="vs">vs</span><span id="sc-right-name"></span></div><div class="sc-modes"><button type="button" class="sc-mode-btn" data-mode="completed">正常完賽</button><button type="button" class="sc-mode-btn ff" data-mode="forfeitA">左方棄權<br><small>（0分積分）</small></button><button type="button" class="sc-mode-btn ff" data-mode="forfeitB">右方棄權<br><small>（0分積分）</small></button></div><div class="sc-inputs"><input id="sc-a" type="number" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="左方比分"><span style="font-weight:900;font-size:1.3rem">:</span><input id="sc-b" type="number" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="右方比分"></div><div class="sc-hint" id="sc-hint"></div><div class="sc-actions"><button type="button" class="sc-clear" id="sc-clear">清除賽果</button><button type="button" class="sc-cancel" id="sc-cancel">取消</button><button type="button" class="sc-save" id="sc-save">儲存賽果</button></div></div></div></div>
 <footer class="footer"><strong>LaLaRef 急單王</strong><br>香港專業籃球球證／裁判服務 · WhatsApp：<a href="https://wa.me/85284828484">8482 8484</a><p>© 2026 LaLa Xolutions Co.</p></footer>
 <script>
 const API='https://script.google.com/macros/s/AKfycbz91UrGglg8QMaw2MuqjoOcM0o1lNbPVdXcj74Qx8CvIm5K2jlqZE8yIgisOFPiwvCa6g/exec',SHEET='bkids_christmas_2026',PW='bkids2026';
@@ -242,8 +259,11 @@ const BREAKS={
 const F_MAP=Object.fromEntries(F.map(x=>[x[1],x]));
 const admin=new URLSearchParams(location.search).get('admin')==='1';
 const e=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function decided(sc){return !!sc&&sc.scoreA!==''&&sc.scoreB!==''&&sc.scoreA!==undefined&&sc.scoreB!==undefined&&!isNaN(+sc.scoreA)&&!isNaN(+sc.scoreB)&&+sc.scoreA!==+sc.scoreB}
-function isDraw(sc){return !!sc&&sc.scoreA!==''&&sc.scoreB!==''&&sc.scoreA!==undefined&&sc.scoreB!==undefined&&!isNaN(+sc.scoreA)&&!isNaN(+sc.scoreB)&&+sc.scoreA===+sc.scoreB}
+function forfeitSide(sc){return sc&&sc.status==='forfeitA'?'A':sc&&sc.status==='forfeitB'?'B':null}
+function winnerSide(sc){let ff=forfeitSide(sc);if(ff==='A')return 'B';if(ff==='B')return 'A';if(!sc||sc.scoreA===''||sc.scoreB===''||sc.scoreA===undefined||sc.scoreB===undefined||isNaN(+sc.scoreA)||isNaN(+sc.scoreB)||+sc.scoreA===+sc.scoreB)return null;return +sc.scoreA>+sc.scoreB?'A':'B'}
+function decided(sc){return winnerSide(sc)!==null}
+function isDraw(sc){return !forfeitSide(sc)&&!!sc&&sc.scoreA!==''&&sc.scoreB!==''&&sc.scoreA!==undefined&&sc.scoreB!==undefined&&!isNaN(+sc.scoreA)&&!isNaN(+sc.scoreB)&&+sc.scoreA===+sc.scoreB}
+function shortScore(sc){let ff=forfeitSide(sc);if(ff==='A')return '棄權 – 勝';if(ff==='B')return '勝 – 棄權';return sc.scoreA+' – '+sc.scoreB}
 function played(key){return decided(scores[key])}
 function groupMatches(divId,g){return F.filter(x=>x[3]===divId&&x[6].includes('小組賽')&&x[4].startsWith(divId+':'+g))}
 function groupDone(divId,g){let ms=groupMatches(divId,g);return ms.length>0&&ms.every(x=>decided(scores[x[1]]))}
@@ -252,16 +272,22 @@ function seedLabel(divId,g,n){const labels=['','首名','次名','第三名','�
 
 function rows(divId,g){
   const list=DIV_MAP[divId].groups[g];
-  let r=list.map((name,i)=>({code:divId+':'+g+(i+1),shortCode:g+(i+1),name,p:0,w:0,l:0,pts:0,gf:0,ga:0}));
+  let r=list.map((name,i)=>({code:divId+':'+g+(i+1),shortCode:g+(i+1),name,p:0,w:0,l:0,ff:0,pts:0,gf:0,ga:0}));
   let map=Object.fromEntries(r.map(x=>[x.code,x]));
   groupMatches(divId,g).forEach(x=>{
-    let s=scores[x[1]];if(!decided(s))return;
-    let a=+s.scoreA,b=+s.scoreB,A=map[x[4]],B=map[x[5]];
+    let s=scores[x[1]],ws=winnerSide(s);if(!ws)return;
+    let ff=forfeitSide(s),A=map[x[4]],B=map[x[5]];
     if(!A||!B)return;
-    A.p++;B.p++;A.gf+=a;A.ga+=b;B.gf+=b;B.ga+=a;
-    if(a>b){A.w++;A.pts+=2;B.l++;B.pts+=1}else if(b>a){B.w++;B.pts+=2;A.l++;A.pts+=1}
+    A.p++;B.p++;
+    if(ff==='A'){B.w++;B.pts+=2;A.l++;A.ff++}
+    else if(ff==='B'){A.w++;A.pts+=2;B.l++;B.ff++}
+    else{
+      let a=+s.scoreA,b=+s.scoreB;
+      A.gf+=a;A.ga+=b;B.gf+=b;B.ga+=a;
+      if(ws==='A'){A.w++;A.pts+=2;B.l++;B.pts+=1}else{B.w++;B.pts+=2;A.l++;A.pts+=1}
+    }
   });
-  r.sort((a,b)=>b.w-a.w||a.l-b.l||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf);
+  r.sort((a,b)=>b.pts-a.pts||b.w-a.w||a.l-b.l||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf);
   let ranked=r.map(x=>{let q=scores['RANK_'+x.code];return{row:x,pos:q&&q.scoreA!==''&&q.scoreA!==undefined?+q.scoreA:null}});
   if(ranked.some(x=>Number.isFinite(x.pos)))r=ranked.sort((a,b)=>(Number.isFinite(a.pos)?a.pos:99)-(Number.isFinite(b.pos)?b.pos:99)).map(x=>x.row);
   return r;
@@ -280,7 +306,7 @@ function resolve(t){
   if(m){
     let type=m[1],src=F_MAP[m[2]],tag=(type==='W'?'勝方':'負方');
     if(!src||!decided(scores[src[1]]))return{code:'場次 '+m[2]+' '+tag,name:'等待 '+m[2]+' 賽果',pending:true};
-    let s=scores[src[1]],aWins=+s.scoreA>+s.scoreB;
+    let aWins=winnerSide(scores[src[1]])==='A';
     return (type==='W'?aWins:!aWins)?resolve(src[4]):resolve(src[5]);
   }
   return{code:t,name:'待定',pending:true};
@@ -288,7 +314,7 @@ function resolve(t){
 
 function outcome(key,win){
   let x=F_MAP[key];if(!x||!played(key))return null;
-  let sc=scores[key],aWins=+sc.scoreA>+sc.scoreB;
+  let aWins=winnerSide(scores[key])==='A';
   return resolve((aWins===win)?x[4]:x[5]);
 }
 
@@ -296,16 +322,21 @@ function poolStandings(divId,tier){
   const keys=F.filter(x=>x[3]===divId&&x[6].includes('D'+tier+'決賽')).map(x=>x[1]);
   const tokens=['A','B','C'].map(g=>divId+':'+g+'R'+tier);
   const done=keys.length>0&&keys.every(k=>played(k));
-  const list=tokens.map(tok=>{let p=resolve(tok);return{tok,shortCode:p.pending?'':(p.shortCode||''),name:p.pending?p.code:p.name,pending:!!p.pending,w:0,l:0,gf:0,ga:0}});
+  const list=tokens.map(tok=>{let p=resolve(tok);return{tok,shortCode:p.pending?'':(p.shortCode||''),name:p.pending?p.code:p.name,pending:!!p.pending,w:0,l:0,ff:0,pts:0,gf:0,ga:0}});
   const map=Object.fromEntries(list.map(x=>[x.tok,x]));
   keys.forEach(k=>{
-    if(!played(k))return;
-    let x=F_MAP[k],s=scores[k],a=+s.scoreA,b=+s.scoreB,A=map[x[4]],B=map[x[5]];
+    let s=scores[k],ws=winnerSide(s);if(!ws)return;
+    let x=F_MAP[k],ff=forfeitSide(s),A=map[x[4]],B=map[x[5]];
     if(!A||!B)return;
-    A.gf+=a;A.ga+=b;B.gf+=b;B.ga+=a;
-    if(a>b){A.w++;B.l++}else{B.w++;A.l++}
+    if(ff==='A'){B.w++;B.pts+=2;A.l++;A.ff++}
+    else if(ff==='B'){A.w++;A.pts+=2;B.l++;B.ff++}
+    else{
+      let a=+s.scoreA,b=+s.scoreB;
+      A.gf+=a;A.ga+=b;B.gf+=b;B.ga+=a;
+      if(ws==='A'){A.w++;A.pts+=2;B.l++;B.pts+=1}else{B.w++;B.pts+=2;A.l++;A.pts+=1}
+    }
   });
-  list.sort((a,b)=>b.w-a.w||a.l-b.l||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf);
+  list.sort((a,b)=>b.pts-a.pts||b.w-a.w||a.l-b.l||((b.gf-b.ga)-(a.gf-a.ga))||b.gf-a.gf);
   return{keys,list,done};
 }
 
@@ -365,6 +396,9 @@ function render(){
     return STAGE_STYLES['決賽'];
   }
   function scoreText(s){
+    let ff=forfeitSide(s);
+    if(ff==='A')return '<span class="sbox sb-ff" title="左方棄權（0分積分）"><b class="sl">棄</b><i>:</i><b class="sw">勝</b></span>';
+    if(ff==='B')return '<span class="sbox sb-ff" title="右方棄權（0分積分）"><b class="sw">勝</b><i>:</i><b class="sl">棄</b></span>';
     let has=s.scoreA!==undefined&&s.scoreA!==''&&s.scoreB!==undefined&&s.scoreB!=='';
     if(!has)return '<span class="sbox sb-empty" title="未有賽果"><b>–</b><i>:</i><b>–</b></span>';
     if(isDraw(s))return '<span class="sbox sb-warn" title="不設平手，此比分無效"><b>'+e(s.scoreA)+'</b><i>:</i><b>'+e(s.scoreB)+'</b><em>⚠️</em></span>';
@@ -412,10 +446,18 @@ function render(){
     if(!active.length&&!isManual)return '';
     const fmtDiff=d=>(d>0?'+':'')+d;
     const lbl=r=>e((r.shortCode?r.shortCode+' ':'')+r.name);
-    const byWL={};
-    active.forEach(r=>{const k=r.w+'|'+r.l;(byWL[k]=byWL[k]||[]).push(r)});
+    const byPts={};
+    active.forEach(r=>{const k=String(r.pts);(byPts[k]=byPts[k]||[]).push(r)});
     const notes=[];let hasWarn=false;
-    Object.values(byWL).filter(cl=>cl.length>1).forEach(cl=>{
+    const ffList=active.filter(r=>r.ff>0);
+    if(ffList.length)notes.push('<strong>棄權計分：</strong>'+ffList.map(r=>lbl(r)+' 棄權 '+r.ff+' 場').join('、')+'（棄權計 0 分積分；正常完賽勝 2 分、負 1 分）。');
+    Object.values(byPts).filter(cl=>cl.length>1).forEach(cl=>{
+      const ptLbl=cl[0].pts+' 積分';
+      const wins=new Set(cl.map(r=>r.w));
+      if(wins.size>1){
+        notes.push('<strong>同積分按勝場數：</strong>'+cl.map(lbl).join('、')+' 同為 '+ptLbl+'，按勝場排序：'+cl.map(r=>lbl(r)+' ('+r.w+'勝'+r.l+'負)').join(' ＞ ')+'。');
+        return;
+      }
       const wl=cl[0].w+'勝'+cl[0].l+'負';
       const diffs=new Set(cl.map(r=>r.gf-r.ga));
       const gfs=new Set(cl.map(r=>r.gf));
@@ -423,13 +465,13 @@ function render(){
         const df=fmtDiff(cl[0].gf-cl[0].ga);
         if(gfs.size===1){
           if(isManual){
-            notes.push('<strong>完全同分（已人手排定）：</strong>'+cl.map(lbl).join('、')+' 同為 '+wl+'、得失分差 '+df+'、總得分 '+cl[0].gf+' 分，已由管理員人手排定名次。');
+            notes.push('<strong>完全同分（已人手排定）：</strong>'+cl.map(lbl).join('、')+' 同為 '+ptLbl+'（'+wl+'）、得失分差 '+df+'、總得分 '+cl[0].gf+' 分，已由管理員人手排定名次。');
           }else{
             hasWarn=true;
-            notes.push('<strong>⚠️ 完全同分：</strong>'+cl.map(lbl).join('、')+' 同為 '+wl+'、得失分差 '+df+'、總得分 '+cl[0].gf+' 分，自動規則無法分勝負，需以黃金罰球或由管理員拖曳排定名次。');
+            notes.push('<strong>⚠️ 完全同分：</strong>'+cl.map(lbl).join('、')+' 同為 '+ptLbl+'（'+wl+'）、得失分差 '+df+'、總得分 '+cl[0].gf+' 分，自動規則無法分勝負，需以黃金罰球或由管理員拖曳排定名次。');
           }
         }else{
-          notes.push('<strong>同分且同得失分差（'+df+'）：</strong>'+cl.map(lbl).join('、')+' 同為 '+wl+'，按總得分排序：'+cl.map(r=>lbl(r)+' ('+r.gf+'分)').join(' ＞ ')+'。');
+          notes.push('<strong>同分且同得失分差（'+df+'）：</strong>'+cl.map(lbl).join('、')+' 同為 '+ptLbl+'（'+wl+'），按總得分排序：'+cl.map(r=>lbl(r)+' ('+r.gf+'分)').join(' ＞ ')+'。');
         }
       }else{
         const byDiff={};
@@ -441,7 +483,7 @@ function render(){
           }
           return sub.map(lbl).join('、')+' 同得失分差，再按總得分：'+sub.map(r=>lbl(r)+' ('+r.gf+'分)').join(' ＞ ');
         });
-        notes.push('<strong>同分按得失分差：</strong>'+cl.map(lbl).join('、')+' 同為 '+wl+'，按得失分差排序：'+cl.map(r=>lbl(r)+' ('+fmtDiff(r.gf-r.ga)+')').join(' ＞ ')+'。'+(subNotes.length?' 其中 '+subNotes.join('；')+'。':''));
+        notes.push('<strong>同分按得失分差：</strong>'+cl.map(lbl).join('、')+' 同為 '+ptLbl+'（'+wl+'），按得失分差排序：'+cl.map(r=>lbl(r)+' ('+fmtDiff(r.gf-r.ga)+')').join(' ＞ ')+'。'+(subNotes.length?' 其中 '+subNotes.join('；')+'。':''));
       }
     });
     if(isManual&&!notes.length)notes.push('<strong>人手調整名次：</strong>此組已套用管理員人手排序。');
@@ -451,33 +493,33 @@ function render(){
   const visibleDivs=DIVS.filter(d=>activeFilter==='ALL'||d.id===activeFilter);
   document.getElementById('standings-body').innerHTML=visibleDivs.map(d=>{
     const gs=Object.keys(d.groups);
-    return `<h3 id="st-${d.id}"><span class="pill ${d.kind}">${d.name}</span><span class="age-tag">${d.age}</span></h3><div class="groups ${gs.length===1?'single':''}">${gs.map(g=>{const list=rows(d.id,g);return `<div class="group" data-div="${d.id}" data-group="${g}"><div class="group-title">${g} 組</div>${admin?'<div class="standing-admin-note">↕ 拖曳球隊可人工調整名次（所有裝置同步） <button type="button" onclick="resetStanding(\''+d.id+'\',\''+g+'\')">重設自動排名</button></div>':''}<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${list.map((r,i)=>`<tr ${admin?'draggable="true" class="st-draggable"':''} data-code="${r.code}"><td>${admin?'<span class="drag-handle">☰</span> ':''}${i+1}</td><td><span class="tcode">${r.shortCode}</span>${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>${tieAnalysisHtml(list,hasManualRank(d.id,g))}</div>`}).join('')}</div>`;
+    return `<h3 id="st-${d.id}"><span class="pill ${d.kind}">${d.name}</span><span class="age-tag">${d.age}</span></h3><div class="groups ${gs.length===1?'single':''}">${gs.map(g=>{const list=rows(d.id,g);return `<div class="group" data-div="${d.id}" data-group="${g}"><div class="group-title">${g} 組</div>${admin?'<div class="standing-admin-note">↕ 拖曳球隊可人工調整名次（所有裝置同步） <button type="button" onclick="resetStanding(\''+d.id+'\',\''+g+'\')">重設自動排名</button></div>':''}<div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>積分</th><th>得失分</th></tr></thead><tbody>${list.map((r,i)=>`<tr ${admin?'draggable="true" class="st-draggable"':''} data-code="${r.code}"><td>${admin?'<span class="drag-handle">☰</span> ':''}${i+1}</td><td><span class="tcode">${r.shortCode}</span>${e(r.name)}</td><td>${r.w}</td><td>${r.l}${r.ff?'<span class="ff-tag">'+r.ff+'棄</span>':''}</td><td><strong>${r.pts}</strong></td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>${tieAnalysisHtml(list,hasManualRank(d.id,g))}</div>`}).join('')}</div>`;
   }).join('');
 
   // Brackets
-  function winnerName(key){let x=F_MAP[key],sc=scores[key];if(!x||!decided(sc))return '待決賽完成';return +sc.scoreA>+sc.scoreB?resolve(x[4]).name:resolve(x[5]).name}
+  function winnerName(key){let x=F_MAP[key],ws=winnerSide(scores[key]);if(!x||!ws)return '待決賽完成';return ws==='A'?resolve(x[4]).name:resolve(x[5]).name}
   function box(t){let p=resolve(t);return `<div class="bk-box" title="${e(p.name)}"><div class="bk-box-code">${e(p.shortCode||p.code)}</div><div class="bk-box-desc">${e(p.name)}</div></div>`}
-  function sf(key,label){let x=F_MAP[key],sc=scores[key]||{},w=played(key)?winnerName(key):'';return `<div style="height:118px;display:flex;align-items:center"><div class="bk-conn-h"></div><div class="bk-sf"><div class="bk-sf-lbl">${label} · ${key}</div><div class="bk-sf-sub">${played(key)?sc.scoreA+' – '+sc.scoreB:x[0]+' 開賽'}</div>${w?'<div class="bk-sf-winner">→ '+e(w)+'</div>':''}</div></div>`}
+  function sf(key,label){let x=F_MAP[key],sc=scores[key]||{},w=played(key)?winnerName(key):'';return `<div style="height:118px;display:flex;align-items:center"><div class="bk-conn-h"></div><div class="bk-sf"><div class="bk-sf-lbl">${label} · ${key}</div><div class="bk-sf-sub">${played(key)?shortScore(sc):x[0]+' 開賽'}</div>${w?'<div class="bk-sf-winner">→ '+e(w)+'</div>':''}</div></div>`}
   function extraBar(ico,label,key){
     let x=F_MAP[key],a=resolve(x[4]),b=resolve(x[5]),sc=scores[key]||{},done=played(key),w=done?winnerName(key):'';
-    return `<div class="bk-extra"><span class="bk-extra-lbl">${ico} ${label} · #${key}（${x[0]}）</span><span class="bk-extra-team">${a.pending?e(a.code):(a.shortCode?'<span class="tcode">'+e(a.shortCode)+'</span>':'')+e(a.name)}</span><span>vs</span><span class="bk-extra-team">${b.pending?e(b.code):(b.shortCode?'<span class="tcode">'+e(b.shortCode)+'</span>':'')+e(b.name)}</span>${done?'<span class="bk-extra-score">'+sc.scoreA+' – '+sc.scoreB+'</span><span class="bk-extra-win">→ '+e(w)+'</span>':''}</div>`;
+    return `<div class="bk-extra"><span class="bk-extra-lbl">${ico} ${label} · #${key}（${x[0]}）</span><span class="bk-extra-team">${a.pending?e(a.code):(a.shortCode?'<span class="tcode">'+e(a.shortCode)+'</span>':'')+e(a.name)}</span><span>vs</span><span class="bk-extra-team">${b.pending?e(b.code):(b.shortCode?'<span class="tcode">'+e(b.shortCode)+'</span>':'')+e(b.name)}</span>${done?'<span class="bk-extra-score">'+shortScore(sc)+'</span><span class="bk-extra-win">→ '+e(w)+'</span>':''}</div>`;
   }
   function cup(cls,title,s1,s2,fin,extras){
     let X1=F_MAP[s1],X2=F_MAP[s2],FX=F_MAP[fin],fs=scores[fin]||{};
-    return `<div class="bk-outer ${cls}"><div class="bk-sub-label">${title}</div><div class="bk"><div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0"><div class="bk-pair">${box(X1[4])}${box(X1[5])}</div><div class="bk-pair">${box(X2[4])}${box(X2[5])}</div></div><div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0"><div class="bk-conn" style="height:118px"><div class="bk-ct"></div><div class="bk-cb"></div></div><div class="bk-conn" style="height:118px"><div class="bk-ct"></div><div class="bk-cb"></div></div></div><div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0">${sf(s1,'四強①')}${sf(s2,'四強②')}</div><div style="flex-shrink:0"><div class="bk-conn" style="height:252px"><div class="bk-ct"></div><div class="bk-cb"></div></div></div><div style="height:252px;display:flex;align-items:center;flex-shrink:0"><div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">冠軍戰 · ${fin}</div>${played(fin)?'<div class="bk-sf-sub">'+fs.scoreA+' – '+fs.scoreB+'</div>':'<div class="bk-sf-sub">'+FX[0]+' 開賽</div>'}<div class="bk-final-winner">${played(fin)?'🏅 '+e(winnerName(fin)):'待決賽完成'}</div></div></div></div>${extras||''}</div>`;
+    return `<div class="bk-outer ${cls}"><div class="bk-sub-label">${title}</div><div class="bk"><div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0"><div class="bk-pair">${box(X1[4])}${box(X1[5])}</div><div class="bk-pair">${box(X2[4])}${box(X2[5])}</div></div><div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0"><div class="bk-conn" style="height:118px"><div class="bk-ct"></div><div class="bk-cb"></div></div><div class="bk-conn" style="height:118px"><div class="bk-ct"></div><div class="bk-cb"></div></div></div><div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0">${sf(s1,'四強①')}${sf(s2,'四強②')}</div><div style="flex-shrink:0"><div class="bk-conn" style="height:252px"><div class="bk-ct"></div><div class="bk-cb"></div></div></div><div style="height:252px;display:flex;align-items:center;flex-shrink:0"><div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">冠軍戰 · ${fin}</div>${played(fin)?'<div class="bk-sf-sub">'+shortScore(fs)+'</div>':'<div class="bk-sf-sub">'+FX[0]+' 開賽</div>'}<div class="bk-final-winner">${played(fin)?'🏅 '+e(winnerName(fin)):'待決賽完成'}</div></div></div></div>${extras||''}</div>`;
   }
   function poolCard(cls,title,divId,tier){
     let ps=poolStandings(divId,tier);
     let matchesHtml=ps.keys.map(k=>{
       let x=F_MAP[k],a=resolve(x[4]),b=resolve(x[5]),sc=scores[k]||{},done=played(k);
-      return `<div class="bk-pool-row"><span class="bk-pool-teams">#${k} (${x[0]}) · ${a.pending?e(a.code):(a.shortCode?'<span class="tcode">'+e(a.shortCode)+'</span>':'')+e(a.name)} vs ${b.pending?e(b.code):(b.shortCode?'<span class="tcode">'+e(b.shortCode)+'</span>':'')+e(b.name)}</span><span class="bk-pool-sc">${done?sc.scoreA+' – '+sc.scoreB:'未賽'}</span></div>`;
+      return `<div class="bk-pool-row"><span class="bk-pool-teams">#${k} (${x[0]}) · ${a.pending?e(a.code):(a.shortCode?'<span class="tcode">'+e(a.shortCode)+'</span>':'')+e(a.name)} vs ${b.pending?e(b.code):(b.shortCode?'<span class="tcode">'+e(b.shortCode)+'</span>':'')+e(b.name)}</span><span class="bk-pool-sc">${done?shortScore(sc):'未賽'}</span></div>`;
     }).join('');
-    let tblHtml=`<div><div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>得失分</th></tr></thead><tbody>${ps.list.map((r,i)=>`<tr><td>${i+1}</td><td>${r.shortCode?'<span class="tcode">'+e(r.shortCode)+'</span>':''}${e(r.name)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>${tieAnalysisHtml(ps.list,false)}</div>`;
+    let tblHtml=`<div><div class="table-wrap"><table class="st"><thead><tr><th>#</th><th>球隊</th><th>勝</th><th>負</th><th>積分</th><th>得失分</th></tr></thead><tbody>${ps.list.map((r,i)=>`<tr><td>${i+1}</td><td>${r.shortCode?'<span class="tcode">'+e(r.shortCode)+'</span>':''}${e(r.name)}</td><td>${r.w}</td><td>${r.l}${r.ff?'<span class="ff-tag">'+r.ff+'棄</span>':''}</td><td><strong>${r.pts}</strong></td><td>${r.gf-r.ga}</td></tr>`).join('')}</tbody></table></div>${tieAnalysisHtml(ps.list,false)}</div>`;
     return `<div class="bk-outer ${cls}"><div class="bk-sub-label">${title}</div><div class="bk-pool"><div class="bk-pool-list">${matchesHtml}</div>${tblHtml}</div></div>`;
   }
   function directCard(cls,title,fin,bronze){
     let FX=F_MAP[fin],fs=scores[fin]||{};
-    return `<div class="bk-outer ${cls}"><div class="bk-sub-label">${title}</div><div class="bk-direct">${box(FX[4])}<span class="bk-direct-vs">VS</span>${box(FX[5])}<div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">冠軍戰 · ${fin}</div>${played(fin)?'<div class="bk-sf-sub">'+fs.scoreA+' – '+fs.scoreB+'</div>':'<div class="bk-sf-sub">'+FX[0]+' 開賽</div>'}<div class="bk-final-winner">${played(fin)?'🏅 '+e(winnerName(fin)):'待決賽完成'}</div></div></div>${extraBar('🥉','季軍戰',bronze)}</div>`;
+    return `<div class="bk-outer ${cls}"><div class="bk-sub-label">${title}</div><div class="bk-direct">${box(FX[4])}<span class="bk-direct-vs">VS</span>${box(FX[5])}<div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">冠軍戰 · ${fin}</div>${played(fin)?'<div class="bk-sf-sub">'+shortScore(fs)+'</div>':'<div class="bk-sf-sub">'+FX[0]+' 開賽</div>'}<div class="bk-final-winner">${played(fin)?'🏅 '+e(winnerName(fin)):'待決賽完成'}</div></div></div>${extraBar('🥉','季軍戰',bronze)}</div>`;
   }
   function rrCard(cls,title,divId,note){
     let done=divPrelimDone(divId),r=done?rows(divId,'A'):[];
@@ -554,23 +596,71 @@ function bindStandingDrag(){
     });
   });
 }
-function bind(){
-  document.querySelectorAll('.match').forEach(el=>el.onclick=()=>{
-    let k=el.dataset.key,s=scores[k]||{},mx=F_MAP[k];
-    if(!mx[6].includes('小組賽')&&(resolve(mx[4]).pending||resolve(mx[5]).pending)&&!isDraw(s)&&!decided(s))return alert('對陣球隊尚未確定（待小組賽完成及名次核對），暫不能輸入比分');
-    let a=prompt(k+' 左方比分',s.scoreA??'');if(a===null)return;
-    let b=prompt(k+' 右方比分',s.scoreB??'');if(b===null)return;
-    if((a!==''&&!/^\d{1,2}$/.test(a))||(b!==''&&!/^\d{1,2}$/.test(b)))return alert('請輸入 0–99');
-    if(a!==''&&b!==''&&+a===+b)return alert('不設平手，請輸入有勝負的比分');
-    if((a===''||b==='')&&a!==b)return alert('請同時輸入兩隊比分，或同時留空以清除');
-    let status=a!==''&&b!==''?'completed':'scheduled';
-    scores[k]={scoreA:a,scoreB:b,status};render();
+let editKey=null,editMode='completed';
+function setScoreMode(mode){
+  editMode=mode;
+  document.querySelectorAll('.sc-mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  const ia=document.getElementById('sc-a'),ib=document.getElementById('sc-b'),hint=document.getElementById('sc-hint');
+  const isFF=mode==='forfeitA'||mode==='forfeitB';
+  ia.disabled=isFF;ib.disabled=isFF;
+  if(mode==='forfeitA'){ia.value='0';ib.value='0';hint.textContent='左方棄權（0分積分），右方判勝（2分積分）'}
+  else if(mode==='forfeitB'){ia.value='0';ib.value='0';hint.textContent='右方棄權（0分積分），左方判勝（2分積分）'}
+  else{hint.textContent='輸入兩隊比分（0–99，不設平手）；勝方 2 分、負方 1 分'}
+}
+function openScoreModal(k){
+  const s=scores[k]||{},mx=F_MAP[k];
+  if(!mx[6].includes('小組賽')&&(resolve(mx[4]).pending||resolve(mx[5]).pending)&&!isDraw(s)&&!decided(s))return alert('對陣球隊尚未確定（待小組賽完成及名次核對），暫不能輸入比分');
+  editKey=k;
+  const a=resolve(mx[4]),b=resolve(mx[5]);
+  document.getElementById('sc-modal-title').textContent='✏️ 更新賽果 · #'+k+'（'+mx[6]+'）';
+  document.getElementById('sc-left-name').textContent=(a.shortCode?a.shortCode+' ':'')+a.name;
+  document.getElementById('sc-right-name').textContent=(b.shortCode?b.shortCode+' ':'')+b.name;
+  const mode=forfeitSide(s)==='A'?'forfeitA':forfeitSide(s)==='B'?'forfeitB':'completed';
+  document.getElementById('sc-a').value=mode==='completed'?(s.scoreA??''):'0';
+  document.getElementById('sc-b').value=mode==='completed'?(s.scoreB??''):'0';
+  setScoreMode(mode);
+  const ov=document.getElementById('sc-modal-overlay');
+  ov.inert=false;ov.classList.add('open');ov.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  if(mode==='completed')window.requestAnimationFrame(()=>document.getElementById('sc-a').focus());
+}
+function closeScoreModal(){
+  const ov=document.getElementById('sc-modal-overlay');if(!ov)return;
+  ov.classList.remove('open');ov.setAttribute('aria-hidden','true');ov.inert=true;document.body.style.overflow='';editKey=null;
+}
+function initScoreModal(){
+  const ov=document.getElementById('sc-modal-overlay');if(!ov)return;
+  ov.inert=true;
+  ov.addEventListener('click',ev=>{if(ev.target===ov)closeScoreModal()});
+  document.getElementById('sc-modal-close').addEventListener('click',closeScoreModal);
+  document.getElementById('sc-cancel').addEventListener('click',closeScoreModal);
+  document.querySelectorAll('.sc-mode-btn').forEach(b=>b.addEventListener('click',()=>setScoreMode(b.dataset.mode)));
+  document.getElementById('sc-clear').addEventListener('click',()=>{
+    if(!editKey)return;
+    const k=editKey;scores[k]={scoreA:'',scoreB:'',status:'scheduled'};closeScoreModal();render();
+    fetch(API+'?'+new URLSearchParams({action:'update',pw:PW,sheet:SHEET,key:k,scoreA:'',scoreB:'',status:'scheduled'})).then(load);
+  });
+  document.getElementById('sc-save').addEventListener('click',()=>{
+    if(!editKey)return;
+    const k=editKey;
+    let a=document.getElementById('sc-a').value.trim(),b=document.getElementById('sc-b').value.trim(),status=editMode;
+    if(editMode==='forfeitA'||editMode==='forfeitB'){a='0';b='0'}
+    else{
+      if((a!==''&&!/^\d{1,2}$/.test(a))||(b!==''&&!/^\d{1,2}$/.test(b)))return alert('請輸入 0–99');
+      if(a!==''&&b!==''&&+a===+b)return alert('不設平手，請輸入有勝負的比分');
+      if((a===''||b==='')&&a!==b)return alert('請同時輸入兩隊比分，或按「清除賽果」');
+      status=a!==''&&b!==''?'completed':'scheduled';
+    }
+    scores[k]={scoreA:a,scoreB:b,status};closeScoreModal();render();
     fetch(API+'?'+new URLSearchParams({action:'update',pw:PW,sheet:SHEET,key:k,scoreA:a,scoreB:b,status})).then(load);
   });
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeScoreModal()});
+}
+function bind(){
+  document.querySelectorAll('.match').forEach(el=>el.onclick=()=>openScoreModal(el.dataset.key));
 }
 function load(){fetch(API+'?action=getAll&sheet='+encodeURIComponent(SHEET)).then(r=>r.json()).then(r=>{if(r.success){scores=r.scores||{};render()}}).catch(()=>render())}
 if(admin)document.getElementById('admin').innerHTML='<div class="admin">🔧 Admin mode: click any matchup to update score<button id="clear-all" type="button" onclick="clearAllRecords()">🧹 清除所有測試紀錄</button><span class="clr-status" id="clear-status" role="status" aria-live="polite"></span></div>';
-initPodiumModal();render();load();if(!admin)openPodium();setInterval(load,30000);
+initPodiumModal();initScoreModal();render();load();if(!admin)openPodium();setInterval(load,30000);
 </script>
 </body>
 </html>

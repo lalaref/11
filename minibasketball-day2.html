@@ -72,6 +72,21 @@ table.st tr.q-d1 td:first-child{border-left:4px solid #22c55e}table.st tr.q-d2 t
 .sb-done .sw{color:#14532d;text-shadow:0 1px 0 #fff8}.sb-done .sl{opacity:.5;font-weight:800}
 .sb-empty{background:#ffffff80;border:2px dashed #cba77c;color:#b3a291;font-weight:800;box-shadow:none}
 .sb-warn{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.sb-ff{background:linear-gradient(180deg,#fff1f2,#ffe4e6);border-color:#e11d48;color:#881337}.sb-ff .sw{color:#14532d}.sb-ff .sl{color:#be123c;font-weight:900}
+.sc-modal{background:#fffdf5;border-radius:20px;box-shadow:0 8px 40px #0005;width:100%;max-width:440px;overflow:hidden;animation:ptSlideIn .2s ease}
+.sc-modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.sc-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;font-weight:800;font-size:.92rem;color:#514438}
+.sc-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sc-mode-btn{border:1.5px solid #d4a574;border-radius:10px;padding:8px 6px;background:#fff;color:#6e5a47;font-family:inherit;font-size:.78rem;font-weight:800;cursor:pointer;line-height:1.25}
+.sc-mode-btn.active{background:#bc8048;color:#fff;border-color:#bc8048}
+.sc-mode-btn.ff.active{background:#dc2626;color:#fff;border-color:#dc2626}
+.sc-inputs{display:flex;align-items:center;justify-content:center;gap:12px}
+.sc-inputs input{width:84px;padding:10px 8px;border:2px solid #d4a574;border-radius:12px;font-size:1.4rem;font-weight:900;text-align:center;color:#514438;background:#fff}
+.sc-inputs input:disabled{background:#f3ede4;color:#a89b8c;border-color:#ddd2c4}
+.sc-hint{font-size:.76rem;color:#8a6d4b;text-align:center;min-height:1.2em}
+.sc-actions{display:flex;gap:8px;justify-content:flex-end}
+.sc-actions button{border:0;border-radius:10px;padding:9px 15px;font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.sc-save{background:#15803d;color:#fff}.sc-clear{background:#fee2e2;color:#b91c1c;margin-right:auto}.sc-cancel{background:#e5e7eb;color:#374151}
 .editable .result{border-bottom:0}.editable .sbox{outline:2px dashed #c98b00;outline-offset:3px}.editable:hover .sbox{transform:scale(1.05);transition:transform .12s}
 .court-zone table th:nth-child(4){text-align:center}
 .day-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -145,6 +160,7 @@ table.st tr.q-d1 td:first-child{border-left:4px solid #22c55e}table.st tr.q-d2 t
     </div>
   </div>
 </div>
+<div class="pt-modal-overlay" id="sc-modal-overlay" aria-hidden="true"><div class="sc-modal" role="dialog" aria-modal="true" aria-labelledby="sc-modal-title"><div class="pt-modal-header"><span class="pt-modal-title" id="sc-modal-title">✏️ 更新賽果</span><button id="sc-modal-close" class="pt-modal-close" type="button" aria-label="關閉">&times;</button></div><div class="sc-modal-body"><div class="sc-teams"><span id="sc-left-name"></span><span class="vs">vs</span><span id="sc-right-name"></span></div><div class="sc-modes"><button type="button" class="sc-mode-btn" data-mode="completed">正常完賽</button><button type="button" class="sc-mode-btn ff" data-mode="forfeitA">左方棄權<br><small>（0分積分）</small></button><button type="button" class="sc-mode-btn ff" data-mode="forfeitB">右方棄權<br><small>（0分積分）</small></button></div><div class="sc-inputs"><input id="sc-a" type="number" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="左方比分"><span style="font-weight:900;font-size:1.3rem">:</span><input id="sc-b" type="number" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="右方比分"></div><div class="sc-hint" id="sc-hint"></div><div class="sc-actions"><button type="button" class="sc-clear" id="sc-clear">清除賽果</button><button type="button" class="sc-cancel" id="sc-cancel">取消</button><button type="button" class="sc-save" id="sc-save">儲存賽果</button></div></div></div></div>
 <footer class="footer"><strong>LaLaRef 急單王</strong><br>香港專業籃球球證／裁判服務 · WhatsApp：<a href="https://wa.me/85284828484">8482 8484</a><p>© 2026 LaLa Xolutions Co.</p></footer>
 <script>
 const DAY = {"id": "day2", "file": "minibasketball-day2.html", "sheet": "MiniBball_D2", "badge": "Day 2", "date_full": "2026年12月29日（星期二）", "date_short": "12月29日（二）", "subtitle": "U10 男女子混合 (14隊) · U7 男女子混合 (7隊)", "note": "⚠️ 以下資料根據大會分組表及賽程整理，所有安排及賽果以大會現場最終公布為準。", "divisions": [{"id": "U10", "name": "U10 男女子混合", "pill_cls": "amber", "bk_cls": "a", "meta": "14 隊 · 38 場 · A / B 場 09:15–15:45", "birth": "2016年9月1日之後出生", "rules": ["共 14 隊，分 A、B 組（各 4 隊）及 C、D 組（各 3 隊）進行單循環小組賽（18 場）。", "各組第 1、2 名（共 8 隊）晉級 <b>八強淘汰賽</b>：勝方 4 隊入 <b>D1 盃賽</b>，負方 4 隊入 <b>D2 碟賽</b>（各設四強、季軍戰、決賽）。", "餘下 6 隊進入 <b>D3 碗賽</b>：E 組（A3、B4、C3）及 F 組（A4、D3、B3）單循環，E1 vs F1 爭冠軍，E2 vs F2 爭季軍，第 5、6 名獲得優異獎。", "小組賽計分制：勝 3 分、負 1 分、棄權 0 分。"], "teams": {"U10_A": ["FIRST STEP", "嘉諾撒U10A", "協和U10", "曉青U10A"], "U10_B": ["可譽小學", "嘉諾撒U10B", "協和U10女子", "曉青U10B"], "U10_C": ["LMC", "HJS", "福附U10"], "U10_D": ["YwY", "愷旋BB", "大埔舊墟公立學校（寶湖道）"]}, "qualify": {"U10_A": [2, 2], "U10_B": [2, 2], "U10_C": [2, 2], "U10_D": [2, 2]}, "group_stage_note": "小組賽：綠=第1–2名晉級八強（D1/D2）、灰=第3–4名進入 D3 碗賽（E/F 組）", "courts": [["A場", "c1", "A 場 · COURT A"], ["B場", "c2", "B 場 · COURT B"]], "breaks": [{"after_match": "U10_G17", "court": "A場", "text": "🍱 11:30–13:00　午膳及積分結算 · 13:00–13:15 下午賽前準備"}, {"after_match": "U10_G18", "court": "B場", "text": "🍱 11:30–13:00　午膳及積分結算 · 13:00–13:15 下午賽前準備"}], "end_text": "🎉 15:45　U10 組別完賽及頒獎", "matches": [["09:15–09:30", "U10_G1", "A場", "U10_A1", "U10_A2", "U10 A組 小組賽", "group"], ["09:15–09:30", "U10_G2", "B場", "U10_A3", "U10_A4", "U10 A組 小組賽", "group"], ["09:30–09:45", "U10_G3", "A場", "U10_B1", "U10_B2", "U10 B組 小組賽", "group"], ["09:30–09:45", "U10_G4", "B場", "U10_B3", "U10_B4", "U10 B組 小組賽", "group"], ["09:45–10:00", "U10_G5", "A場", "U10_C1", "U10_C2", "U10 C組 小組賽", "group"], ["09:45–10:00", "U10_G6", "B場", "U10_D1", "U10_D2", "U10 D組 小組賽", "group"], ["10:00–10:15", "U10_G7", "A場", "U10_A1", "U10_A3", "U10 A組 小組賽", "group"], ["10:00–10:15", "U10_G8", "B場", "U10_A2", "U10_A4", "U10 A組 小組賽", "group"], ["10:15–10:30", "U10_G9", "A場", "U10_B1", "U10_B3", "U10 B組 小組賽", "group"], ["10:15–10:30", "U10_G10", "B場", "U10_B2", "U10_B4", "U10 B組 小組賽", "group"], ["10:30–10:45", "U10_G11", "A場", "U10_C1", "U10_C3", "U10 C組 小組賽", "group"], ["10:30–10:45", "U10_G12", "B場", "U10_D1", "U10_D3", "U10 D組 小組賽", "group"], ["10:45–11:00", "U10_G13", "A場", "U10_A1", "U10_A4", "U10 A組 小組賽", "group"], ["10:45–11:00", "U10_G14", "B場", "U10_A2", "U10_A3", "U10 A組 小組賽", "group"], ["11:00–11:15", "U10_G15", "A場", "U10_B1", "U10_B4", "U10 B組 小組賽", "group"], ["11:00–11:15", "U10_G16", "B場", "U10_B2", "U10_B3", "U10 B組 小組賽", "group"], ["11:15–11:30", "U10_G17", "A場", "U10_C2", "U10_C3", "U10 C組 小組賽", "group"], ["11:15–11:30", "U10_G18", "B場", "U10_D2", "U10_D3", "U10 D組 小組賽", "group"], ["13:15–13:30", "U10_QF1", "A場", "R:U10_A:1", "R:U10_D:2", "八強 1", "qf"], ["13:15–13:30", "U10_QF2", "B場", "R:U10_B:1", "R:U10_C:2", "八強 2", "qf"], ["13:30–13:45", "U10_QF3", "A場", "R:U10_C:1", "R:U10_B:2", "八強 3", "qf"], ["13:30–13:45", "U10_QF4", "B場", "R:U10_D:1", "R:U10_A:2", "八強 4", "qf"], ["13:45–14:00", "U10_D3E1", "A場", "R:U10_A:3", "R:U10_B:4", "D3 E組 單循環", "rr2"], ["13:45–14:00", "U10_D3F1", "B場", "R:U10_A:4", "R:U10_D:3", "D3 F組 單循環", "rr2"], ["14:00–14:15", "U10_D3E2", "A場", "R:U10_B:4", "R:U10_C:3", "D3 E組 單循環", "rr2"], ["14:00–14:15", "U10_D3F2", "B場", "R:U10_D:3", "R:U10_B:3", "D3 F組 單循環", "rr2"], ["14:15–14:30", "U10_D3E3", "A場", "R:U10_A:3", "R:U10_C:3", "D3 E組 單循環", "rr2"], ["14:15–14:30", "U10_D3F3", "B場", "R:U10_A:4", "R:U10_B:3", "D3 F組 單循環", "rr2"], ["14:30–14:45", "U10_D1SF1", "A場", "W:U10_QF1", "W:U10_QF2", "D1 盃賽 四強1", "sf"], ["14:30–14:45", "U10_D1SF2", "B場", "W:U10_QF3", "W:U10_QF4", "D1 盃賽 四強2", "sf"], ["14:45–15:00", "U10_D2SF1", "A場", "L:U10_QF1", "L:U10_QF2", "D2 碟賽 四強1", "sf"], ["14:45–15:00", "U10_D2SF2", "B場", "L:U10_QF3", "L:U10_QF4", "D2 碟賽 四強2", "sf"], ["15:00–15:15", "U10_D3F", "A場", "E:U10_E:1", "E:U10_F:1", "D3 碗賽 決賽", "final"], ["15:00–15:15", "U10_D33", "B場", "E:U10_E:2", "E:U10_F:2", "D3 碗賽 季軍戰", "third"], ["15:15–15:30", "U10_D13", "A場", "L:U10_D1SF1", "L:U10_D1SF2", "D1 盃賽 季軍戰", "third"], ["15:15–15:30", "U10_D23", "B場", "L:U10_D2SF1", "L:U10_D2SF2", "D2 碟賽 季軍戰", "third"], ["15:30–15:45", "U10_D1F", "A場", "W:U10_D1SF1", "W:U10_D1SF2", "D1 盃賽 決賽", "final"], ["15:30–15:45", "U10_D2F", "B場", "W:U10_D2SF1", "W:U10_D2SF2", "D2 碟賽 決賽", "final"]], "extra_groups": [{"id": "U10_E", "title": "D3 碗賽 E 組積分榜", "subtitle": "A3 · B4 · C3", "teams": ["R:U10_A:3", "R:U10_B:4", "R:U10_C:3"], "match_keys": ["U10_D3E1", "U10_D3E2", "U10_D3E3"], "deps": ["U10_A", "U10_B", "U10_C"]}, {"id": "U10_F", "title": "D3 碗賽 F 組積分榜", "subtitle": "A4 · D3 · B3", "teams": ["R:U10_A:4", "R:U10_D:3", "R:U10_B:3"], "match_keys": ["U10_D3F1", "U10_D3F2", "U10_D3F3"], "deps": ["U10_A", "U10_B", "U10_D"]}], "brackets": [{"type": "qf_only", "title": "U10 八強淘汰賽（勝方入 D1 · 負方入 D2）", "cls": "a", "matches": ["U10_QF1", "U10_QF2", "U10_QF3", "U10_QF4"]}, {"type": "sf_final", "title": "U10 D1 盃賽（八強勝方）", "cls": "b", "s1": "U10_D1SF1", "s2": "U10_D1SF2", "fin": "U10_D1F", "third": "U10_D13"}, {"type": "sf_final", "title": "U10 D2 碟賽（八強負方）", "cls": "m", "s1": "U10_D2SF1", "s2": "U10_D2SF2", "fin": "U10_D2F", "third": "U10_D23"}, {"type": "final_third", "title": "U10 D3 碗賽 決賽 & 季軍戰（E組 vs F組）", "cls": "p", "fin": "U10_D3F", "third": "U10_D33"}], "podium": [{"label": "U10 D1 盃賽", "type": "ko", "fin": "U10_D1F", "third": "U10_D13"}, {"label": "U10 D2 碟賽", "type": "ko", "fin": "U10_D2F", "third": "U10_D23"}, {"label": "U10 D3 碗賽", "type": "ko", "fin": "U10_D3F", "third": "U10_D33"}]}, {"id": "U7", "name": "U7 男女子混合", "pill_cls": "purple", "bk_cls": "p", "meta": "7 隊 · 16 場 · A / B 場 13:15–16:15", "birth": "2019年9月1日之後出生", "rules": ["共 7 隊，分為 A 組（4 隊）及 B 組（3 隊），進行單循環小組賽（9 場）。", "各組第 1、2 名晉級 <b>D1 盃賽</b>（A1 vs B2、B1 vs A2，設季軍戰及決賽）。", "A 組第 3、4 名及 B 組第 3 名進入 <b>D2 碟賽</b> 單循環，決定 D2 冠、亞、季軍。", "小組賽及 D2 單循環計分制：勝 3 分、負 1 分、棄權 0 分。"], "teams": {"U7_A": ["小籃球聯會 ES2", "楓葉體育會", "嘉諾撒A", "曉青 U7A"], "U7_B": ["LMC BB", "嘉諾撒B", "曉青U7B"]}, "qualify": {"U7_A": [2, 4], "U7_B": [2, 3]}, "group_stage_note": "小組賽：綠=第1–2名入 D1 盃賽、橙=餘下3隊入 D2 碟賽單循環", "courts": [["A場", "c1", "A 場 · COURT A"], ["B場", "c2", "B 場 · COURT B"]], "breaks": [{"after_match": "U7_G9", "court": "A場", "text": "☕ 14:45–15:00　中場休息／計分（公布 D1 / D2 對陣）"}, {"after_match": "U7_G8", "court": "B場", "text": "☕ 14:45–15:00　場地整理／熱身"}], "end_text": "🎉 16:15　U7 組別完賽及頒獎", "matches": [["13:15–13:30", "U7_G1", "A場", "U7_A1", "U7_A2", "U7 A組 小組賽", "group"], ["13:15–13:30", "U7_G2", "B場", "U7_A3", "U7_A4", "U7 A組 小組賽", "group"], ["13:30–13:45", "U7_G3", "A場", "U7_B1", "U7_B2", "U7 B組 小組賽", "group"], ["13:45–14:00", "U7_G4", "A場", "U7_A1", "U7_A3", "U7 A組 小組賽", "group"], ["13:45–14:00", "U7_G5", "B場", "U7_A2", "U7_A4", "U7 A組 小組賽", "group"], ["14:00–14:15", "U7_G6", "A場", "U7_B1", "U7_B3", "U7 B組 小組賽", "group"], ["14:15–14:30", "U7_G7", "A場", "U7_A1", "U7_A4", "U7 A組 小組賽", "group"], ["14:15–14:30", "U7_G8", "B場", "U7_A2", "U7_A3", "U7 A組 小組賽", "group"], ["14:30–14:45", "U7_G9", "A場", "U7_B2", "U7_B3", "U7 B組 小組賽", "group"], ["15:00–15:15", "U7_G10", "A場", "R:U7_A:3", "R:U7_B:3", "D2 單循環 第1場", "rr2"], ["15:00–15:15", "U7_G11", "B場", "R:U7_A:1", "R:U7_B:2", "D1 四強賽 1", "sf"], ["15:15–15:30", "U7_G12", "A場", "R:U7_B:1", "R:U7_A:2", "D1 四強賽 2", "sf"], ["15:30–15:45", "U7_G13", "A場", "R:U7_A:4", "R:U7_B:3", "D2 單循環 第2場", "rr2"], ["15:45–16:00", "U7_G14", "A場", "W:U7_G11", "W:U7_G12", "D1 決賽", "final"], ["15:45–16:00", "U7_G15", "B場", "L:U7_G11", "L:U7_G12", "D1 季軍戰", "third"], ["16:00–16:15", "U7_G16", "A場", "R:U7_A:3", "R:U7_A:4", "D2 單循環 第3場", "rr2"]], "extra_groups": [{"id": "U7_D2", "title": "D2 碟賽 單循環積分榜", "subtitle": "A3 · A4 · B3", "teams": ["R:U7_A:3", "R:U7_A:4", "R:U7_B:3"], "match_keys": ["U7_G10", "U7_G13", "U7_G16"], "deps": ["U7_A", "U7_B"]}], "brackets": [{"type": "sf_final", "title": "U7 D1 盃賽", "cls": "p", "s1": "U7_G11", "s2": "U7_G12", "fin": "U7_G14", "third": "U7_G15"}, {"type": "rr_table", "title": "U7 D2 碟賽（單循環）", "cls": "a", "extra_group_id": "U7_D2"}], "podium": [{"label": "U7 D1 盃賽", "type": "ko", "fin": "U7_G14", "third": "U7_G15"}, {"label": "U7 D2 碟賽", "type": "rr", "extra_group_id": "U7_D2"}]}]};
@@ -427,8 +443,8 @@ function stageStyle(kind) {
 }
 
 function scoreText(s) {
-  if (isForfeitA(s)) return '<span class="sbox sb-done" title="左方棄權（0分）"><b class="sl" style="color:#b91c1c;font-size:.78em">棄權</b><i>:</i><b class="sw">' + e(s.scoreB || '20') + '</b></span>';
-  if (isForfeitB(s)) return '<span class="sbox sb-done" title="右方棄權（0分）"><b class="sw">' + e(s.scoreA || '20') + '</b><i>:</i><b class="sl" style="color:#b91c1c;font-size:.78em">棄權</b></span>';
+  if (isForfeitA(s)) return '<span class="sbox sb-ff" title="左方棄權（0分積分）"><b class="sl">棄</b><i>:</i><b class="sw">勝</b></span>';
+  if (isForfeitB(s)) return '<span class="sbox sb-ff" title="右方棄權（0分積分）"><b class="sw">勝</b><i>:</i><b class="sl">棄</b></span>';
   const has = s && s.scoreA !== undefined && s.scoreA !== '' && s.scoreB !== undefined && s.scoreB !== '';
   if (!has) return '<span class="sbox sb-empty" title="未有賽果"><b>–</b><i>:</i><b>–</b></span>';
   if (isDraw(s)) return '<span class="sbox sb-warn" title="不設平手，請互射黃金罰球"><b>' + e(s.scoreA) + '</b><i>:</i><b>' + e(s.scoreB) + '</b><em>⚠️</em></span>';
@@ -532,7 +548,7 @@ function bkSf(key, label) {
   const w = done ? (outcome(key, true) ? outcome(key, true).name : '') : '';
   return '<div style="height:118px;display:flex;align-items:center"><div class="bk-conn-h"></div><div class="bk-sf">' +
     '<div class="bk-sf-lbl">' + e(label) + ' · ' + e(shortCode(key)) + '</div>' +
-    '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄權 – ' + e(sc.scoreB || '20') : isForfeitB(sc) ? e(sc.scoreA || '20') + ' – 棄權' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
+    '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄 – 勝' : isForfeitB(sc) ? '勝 – 棄' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
     (w ? '<div class="bk-sf-winner">→ ' + e(w) + '</div>' : '') +
     '</div></div>';
 }
@@ -557,7 +573,7 @@ function renderBracket(b) {
       '<div style="display:flex;flex-direction:column;gap:16px;flex-shrink:0">' + bkSf(b.s1, '準決賽①') + bkSf(b.s2, '準決賽②') + '</div>' +
       '<div style="flex-shrink:0"><div class="bk-conn" style="height:252px"><div class="bk-ct"></div><div class="bk-cb"></div></div></div>' +
       '<div style="height:252px;display:flex;align-items:center;flex-shrink:0"><div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">決賽 · ' + e(shortCode(b.fin)) + '</div>' +
-      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄權 – ' + e(fs.scoreB || '20') : isForfeitB(fs) ? e(fs.scoreA || '20') + ' – 棄權' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
+      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄 – 勝' : isForfeitB(fs) ? '勝 – 棄' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
       '<div class="bk-final-winner">' + (fw ? '🏅 ' + e(fw.name) : '待決賽完成') + '</div></div></div>' +
       '</div>' + thirdBar(b.third) + '</div>';
   }
@@ -568,7 +584,7 @@ function renderBracket(b) {
       '<div class="bk-pair">' + bkBox(FX.a) + bkBox(FX.b) + '</div>' +
       '<div class="bk-conn" style="height:118px"><div class="bk-ct"></div><div class="bk-cb"></div></div>' +
       '<div style="height:118px;display:flex;align-items:center;flex-shrink:0"><div class="bk-conn-h"></div><div class="bk-final"><div class="bk-final-ico">🏆</div><div class="bk-final-lbl">決賽 · ' + e(shortCode(b.fin)) + '</div>' +
-      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄權 – ' + e(fs.scoreB || '20') : isForfeitB(fs) ? e(fs.scoreA || '20') + ' – 棄權' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
+      '<div class="bk-sf-sub">' + (fDone ? (isForfeitA(fs) ? '棄 – 勝' : isForfeitB(fs) ? '勝 – 棄' : e(fs.scoreA) + ' – ' + e(fs.scoreB)) : e(FX.time)) + '</div>' +
       '<div class="bk-final-winner">' + (fw ? '🏅 ' + e(fw.name) : '待決賽完成') + '</div></div></div>' +
       '</div>' + thirdBar(b.third) + '</div>';
   }
@@ -578,7 +594,7 @@ function renderBracket(b) {
       return '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
         '<div class="bk-pair">' + bkBox(mx.a) + bkBox(mx.b) + '</div>' +
         '<div class="bk-sf" style="width:120px"><div class="bk-sf-lbl">' + e(mx.stage) + ' · ' + e(shortCode(k)) + '</div>' +
-        '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄權 – ' + e(sc.scoreB || '20') : isForfeitB(sc) ? e(sc.scoreA || '20') + ' – 棄權' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
+        '<div class="bk-sf-sub">' + (done ? (isForfeitA(sc) ? '棄 – 勝' : isForfeitB(sc) ? '勝 – 棄' : e(sc.scoreA) + ' – ' + e(sc.scoreB)) : e(mx.time)) + '</div>' +
         (w ? '<div class="bk-sf-winner">D1→ ' + e(w.name) + '</div>' : '') + '</div></div>';
     }).join('');
     return '<div class="bk-outer ' + b.cls + '"><div class="bk-sub-label">' + e(b.title) + '</div><div class="bk" style="gap:14px">' + cards + '</div></div>';
@@ -759,50 +775,75 @@ function bindStandingDrag() {
   });
 }
 
-function bindMatchEdits() {
-  document.querySelectorAll('.match').forEach(el => {
-    el.onclick = () => {
-      const k = el.dataset.key, s = scores[k] || {}, mx = matchMap[k];
-      if (!mx) return;
-      const ra = resolveTeam(mx.a), rb = resolveTeam(mx.b);
-      if (mx.kind !== 'group' && (ra.pending || rb.pending) && !isDraw(s) && !decided(s)) {
-        return alert('對陣球隊尚未確定（待前階段完成及名次核對），暫不能輸入比分');
-      }
-      const leftLabel = ra.pending ? ra.code : ra.name;
-      const rightLabel = rb.pending ? rb.code : rb.name;
-      const isFF = v => /^(f|ff|forfeit|棄權)$/i.test(String(v || '').trim());
-      const defA = isForfeitA(s) ? 'F' : (s.scoreA ?? '');
-      const defB = isForfeitB(s) ? 'F' : (s.scoreB ?? '');
-      let a = prompt('#' + shortCode(k) + ' 左方比分（' + leftLabel + '）\n輸入 0–99；輸入 F 代表棄權（0分）；留空清除', defA);
-      if (a === null) return;
-      a = a.trim();
-      let b, status;
-      if (isFF(a)) {
-        b = prompt('已標記左方（' + leftLabel + '）棄權（0分）。\n請確認右方（' + rightLabel + '）得分（預設 20）：', isForfeitA(s) ? (s.scoreB || '20') : '20');
-        if (b === null) return;
-        b = b.trim() || '20';
-        if (!/^\d{1,2}$/.test(b)) return alert('請輸入 0–99');
-        a = '0'; status = 'forfeitA';
-      } else {
-        b = prompt('#' + shortCode(k) + ' 右方比分（' + rightLabel + '）\n輸入 0–99；輸入 F 代表棄權（0分）；留空清除', defB);
-        if (b === null) return;
-        b = b.trim();
-        if (isFF(b)) {
-          if (a === '') a = '20';
-          if (!/^\d{1,2}$/.test(a)) return alert('請輸入 0–99');
-          b = '0'; status = 'forfeitB';
-        } else {
-          if ((a !== '' && !/^\d{1,2}$/.test(a)) || (b !== '' && !/^\d{1,2}$/.test(b))) return alert('請輸入 0–99，或輸入 F 代表棄權');
-          if (a !== '' && b !== '' && +a === +b) return alert('不設平手，請以黃金罰球分勝負後輸入有勝負的比分');
-          if ((a === '' || b === '') && a !== b) return alert('請同時輸入兩隊比分，或同時留空以清除');
-          status = a !== '' && b !== '' ? 'completed' : 'scheduled';
-        }
-      }
-      scores[k] = { scoreA: a, scoreB: b, status };
-      render();
-      fetch(API + '?' + new URLSearchParams({ action: 'update', pw: PW, sheet: SHEET, key: k, teamA: leftLabel, teamB: rightLabel, scoreA: a, scoreB: b, status })).then(load);
-    };
+let editKey = null, editMode = 'completed';
+function setScoreMode(mode) {
+  editMode = mode;
+  document.querySelectorAll('.sc-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const ia = document.getElementById('sc-a'), ib = document.getElementById('sc-b'), hint = document.getElementById('sc-hint');
+  const isFF = mode === 'forfeitA' || mode === 'forfeitB';
+  ia.disabled = isFF; ib.disabled = isFF;
+  if (mode === 'forfeitA') { ia.value = '0'; ib.value = '0'; hint.textContent = '左方棄權（0分積分），右方判勝（3分積分）'; }
+  else if (mode === 'forfeitB') { ia.value = '0'; ib.value = '0'; hint.textContent = '右方棄權（0分積分），左方判勝（3分積分）'; }
+  else { hint.textContent = '輸入兩隊比分（0–99，不設平手）；勝方 3 分、負方 1 分'; }
+}
+function openScoreModal(k) {
+  const s = scores[k] || {}, mx = matchMap[k];
+  if (!mx) return;
+  const ra = resolveTeam(mx.a), rb = resolveTeam(mx.b);
+  if (mx.kind !== 'group' && (ra.pending || rb.pending) && !isDraw(s) && !decided(s)) {
+    return alert('對陣球隊尚未確定（待前階段完成及名次核對），暫不能輸入比分');
+  }
+  editKey = k;
+  const leftLabel = ra.pending ? ra.code : ra.name;
+  const rightLabel = rb.pending ? rb.code : rb.name;
+  document.getElementById('sc-modal-title').textContent = '✏️ 更新賽果 · #' + shortCode(k) + '（' + mx.stage + '）';
+  document.getElementById('sc-left-name').textContent = leftLabel;
+  document.getElementById('sc-right-name').textContent = rightLabel;
+  const mode = isForfeitA(s) ? 'forfeitA' : isForfeitB(s) ? 'forfeitB' : 'completed';
+  document.getElementById('sc-a').value = mode === 'completed' ? (s.scoreA ?? '') : '0';
+  document.getElementById('sc-b').value = mode === 'completed' ? (s.scoreB ?? '') : '0';
+  setScoreMode(mode);
+  const ov = document.getElementById('sc-modal-overlay');
+  ov.inert = false; ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  if (mode === 'completed') requestAnimationFrame(() => document.getElementById('sc-a').focus());
+}
+function closeScoreModal() {
+  const ov = document.getElementById('sc-modal-overlay'); if (!ov) return;
+  ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true'); ov.inert = true; document.body.style.overflow = ''; editKey = null;
+}
+function initScoreModal() {
+  const ov = document.getElementById('sc-modal-overlay'); if (!ov) return;
+  ov.inert = true;
+  ov.addEventListener('click', ev => { if (ev.target === ov) closeScoreModal(); });
+  document.getElementById('sc-modal-close').addEventListener('click', closeScoreModal);
+  document.getElementById('sc-cancel').addEventListener('click', closeScoreModal);
+  document.querySelectorAll('.sc-mode-btn').forEach(b => b.addEventListener('click', () => setScoreMode(b.dataset.mode)));
+  document.getElementById('sc-clear').addEventListener('click', () => {
+    if (!editKey) return;
+    const k = editKey, mx = matchMap[k], ra = resolveTeam(mx.a), rb = resolveTeam(mx.b);
+    const leftLabel = ra.pending ? ra.code : ra.name, rightLabel = rb.pending ? rb.code : rb.name;
+    scores[k] = { scoreA: '', scoreB: '', status: 'scheduled' }; closeScoreModal(); render();
+    fetch(API + '?' + new URLSearchParams({ action: 'update', pw: PW, sheet: SHEET, key: k, teamA: leftLabel, teamB: rightLabel, scoreA: '', scoreB: '', status: 'scheduled' })).then(load);
   });
+  document.getElementById('sc-save').addEventListener('click', () => {
+    if (!editKey) return;
+    const k = editKey, mx = matchMap[k], ra = resolveTeam(mx.a), rb = resolveTeam(mx.b);
+    const leftLabel = ra.pending ? ra.code : ra.name, rightLabel = rb.pending ? rb.code : rb.name;
+    let a = document.getElementById('sc-a').value.trim(), b = document.getElementById('sc-b').value.trim(), status = editMode;
+    if (editMode === 'forfeitA' || editMode === 'forfeitB') { a = '0'; b = '0'; }
+    else {
+      if ((a !== '' && !/^\d{1,2}$/.test(a)) || (b !== '' && !/^\d{1,2}$/.test(b))) return alert('請輸入 0–99');
+      if (a !== '' && b !== '' && +a === +b) return alert('不設平手，請以黃金罰球分勝負後輸入有勝負的比分');
+      if ((a === '' || b === '') && a !== b) return alert('請同時輸入兩隊比分，或按「清除賽果」');
+      status = a !== '' && b !== '' ? 'completed' : 'scheduled';
+    }
+    scores[k] = { scoreA: a, scoreB: b, status }; closeScoreModal(); render();
+    fetch(API + '?' + new URLSearchParams({ action: 'update', pw: PW, sheet: SHEET, key: k, teamA: leftLabel, teamB: rightLabel, scoreA: a, scoreB: b, status })).then(load);
+  });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeScoreModal(); });
+}
+function bindMatchEdits() {
+  document.querySelectorAll('.match').forEach(el => { el.onclick = () => openScoreModal(el.dataset.key); });
 }
 
 function load() {
@@ -819,6 +860,7 @@ if (admin) {
     '<span class="clr-status" id="clear-status" role="status" aria-live="polite"></span></div>';
 }
 initPodiumModal();
+initScoreModal();
 render();
 load();
 if (!admin) openPodium();
