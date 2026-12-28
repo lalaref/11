@@ -552,9 +552,11 @@ function thirdBar(thirdKey) {
   const mx = matchMap[thirdKey], sc = scores[thirdKey] || {}, done = decided(sc);
   const a = resolveTeam(mx.a), b = resolveTeam(mx.b);
   const w = done ? outcome(thirdKey, true) : null;
+  const l = done ? outcome(thirdKey, false) : null;
+  const scTxt = isForfeitA(sc) ? '棄 – ' + (+sc.scoreB > 0 ? e(sc.scoreB) : '勝') : isForfeitB(sc) ? (+sc.scoreA > 0 ? e(sc.scoreA) : '勝') + ' – 棄' : e(sc.scoreA) + '–' + e(sc.scoreB);
   return '<div class="bk-third-note">🥉 <strong>季軍戰 · ' + e(shortCode(thirdKey)) + '（' + e(mx.time) + '）</strong>：' +
     tn(a) + ' <span class="vs">vs</span> ' + tn(b) +
-    (done ? ' · 比分 <strong>' + e(sc.scoreA) + '–' + e(sc.scoreB) + '</strong>' + (w ? ' · 季軍：<strong>' + e(w.name) + '</strong>' : '') : '') +
+    (done ? ' · 比分 <strong>' + scTxt + '</strong>' + (w ? ' · 🥉 季軍：<strong>' + e(w.name) + '</strong>' : '') + (l ? ' · 🏅 殿軍：<strong>' + e(l.name) + '</strong>' : '') : '') +
     '</div>';
 }
 function renderBracket(b) {
