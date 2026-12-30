@@ -497,7 +497,8 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
   }
   function renderEvents() {
     const event = project(selectedProject);
-    el('new-assignment').disabled = !event || !isActive(event);
+    const canAssign = Boolean(event && projectStatus(event) !== 'cancelled');
+    el('new-assignment').disabled = !canAssign;
     el('event-metrics').hidden = !event;
     if (!event) {
       el('event-info').innerHTML = '<p>目前沒有未完成的籃球項目。按「＋ 新增項目」建立項目後，會自動加入預訂管理系統。</p>';
@@ -509,9 +510,9 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
     const active = rows.filter(item => item.status !== 'declined');
     const total = active.reduce((sum,item) => sum + amount(item),0);
     const uniqueRole = role => new Set(active.filter(item => item.role === role).map(item => item.staff)).size;
-    el('event-info').innerHTML = '<div class="row"><h3>'+escape(event.name)+'</h3><span class="tag">'+statusLabels[event.status]+'</span><div class="actions"><button data-edit-project="'+event.id+'">編輯</button><button data-delete-project="'+event.id+'" class="danger">刪除</button></div></div><p>'+date(event.start)+' '+event.start.slice(11)+' — '+(event.end.slice(0,10) !== event.start.slice(0,10) ? date(event.end)+' ' : '')+event.end.slice(11)+'（香港時間）</p><p class="small">'+escape(event.venue)+(event.bookingCode?' · 預訂編號：'+escape(event.bookingCode):' · 手動建立')+'</p>'+(isActive(event)?'':'<p class="small">此項目已歸檔，保留工時核對及薪金結算，不再接受新分派。</p>');
+    el('event-info').innerHTML = '<div class="row"><h3>'+escape(event.name)+'</h3><span class="tag">'+statusLabels[event.status]+'</span><div class="actions"><button data-edit-project="'+event.id+'">編輯</button><button data-delete-project="'+event.id+'" class="danger">刪除</button></div></div><p>'+date(event.start)+' '+event.start.slice(11)+' — '+(event.end.slice(0,10) !== event.start.slice(0,10) ? date(event.end)+' ' : '')+event.end.slice(11)+'（香港時間）</p><p class="small">'+escape(event.venue)+(event.bookingCode?' · 預訂編號：'+escape(event.bookingCode):' · 手動建立')+'</p>'+(isActive(event)?'':(event.status==='completed'?'<p class="small">此項目已完成，仍可新增或編輯工作人員分派及進行工時核對與薪金結算。</p>':'<p class="small">此項目已取消，不再接受新分派。</p>'));
     el('event-metrics').innerHTML = metric('項目人手','球證 '+uniqueRole('球證')+'/'+event.refs+' · 紀錄台 '+uniqueRole('紀錄台')+'/'+event.table,'')+metric('待確認分派',active.filter(item => item.status === 'pending').length+' 筆','')+metric('預計人員成本',money(total),'');
-    el('assignments').innerHTML = rows.length ? rows.map(item => '<tr><td class="cell-head">'+escape(person(item.staff).name)+'<span class="small">'+escape(item.role)+'</span></td><td data-label="工作時間"><div>'+item.start.slice(11)+'–'+item.end.slice(11)+'<span class="small">'+date(item.start)+(item.start.slice(0,10)!==item.end.slice(0,10)?' 至 '+date(item.end):'')+' · 休息 '+item.breakMinutes+' 分鐘</span></div></td><td class="num" data-label="工時">'+hours(duration(item))+'</td><td class="num" data-label="時薪">'+money(item.rate)+'</td><td class="num" data-label="本次金額">'+money(amount(item))+'</td><td class="cell-actions"><div class="actions"><button class="wa" data-whatsapp="'+item.id+'" '+(item.status==='declined' || !isActive(event)?'disabled':'')+'>WhatsApp 提醒</button><button data-edit-assignment="'+item.id+'" '+((item.verified||item.payment)?'disabled':'')+'>'+((item.verified||item.payment)?'已鎖定':'編輯')+'</button></div></td></tr>').join('') : '<tr><td colspan="6" class="empty">尚未分派人員。先建立人員檔案，再按「分派工作人員」。</td></tr>';
+    el('assignments').innerHTML = rows.length ? rows.map(item => '<tr><td class="cell-head">'+escape(person(item.staff).name)+'<span class="small">'+escape(item.role)+'</span></td><td data-label="工作時間"><div>'+item.start.slice(11)+'–'+item.end.slice(11)+'<span class="small">'+date(item.start)+(item.start.slice(0,10)!==item.end.slice(0,10)?' 至 '+date(item.end):'')+' · 休息 '+item.breakMinutes+' 分鐘</span></div></td><td class="num" data-label="工時">'+hours(duration(item))+'</td><td class="num" data-label="時薪">'+money(item.rate)+'</td><td class="num" data-label="本次金額">'+money(amount(item))+'</td><td class="cell-actions"><div class="actions"><button class="wa" data-whatsapp="'+item.id+'" '+(item.status==='declined' || !isActive(event)?'disabled':'')+'>WhatsApp 提醒</button><button data-edit-assignment="'+item.id+'" '+((item.verified||item.payment)?'disabled':'')+'>'+((item.verified||item.payment)?'已鎖定':'編輯')+'</button><button class="danger" data-delete-assignment="'+item.id+'" '+((item.verified||item.payment)?'disabled':'')+'>刪除</button></div></td></tr>').join('') : '<tr><td colspan="6" class="empty">尚未分派人員。先建立人員檔案，再按「分派工作人員」。</td></tr>';
     el('event-total').textContent = '此項目預計合計：'+money(total);
   }
   function renderStaff() {
@@ -574,7 +575,7 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
         if (item) {
           item.name = name; item.venue = venue; item.start = start; item.end = end;
           item.refs = refs; item.table = table; item.matchType = matchType;
-          selectedProject = editingProject; viewingHistory = false;
+          selectedProject = editingProject; viewingHistory = !isActive(item);
           el('event-editor').hidden = true;
           renderAll(); scheduleSave(true); flash('項目已更新。');
           await pushBookingUpdate(item);
@@ -652,7 +653,7 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
   }
   function openAssignment(id) {
     const selected = project(selectedProject);
-    if (!selected || (!id && !isActive(selected))) { flash('請選擇未完成的項目後再分派人員。'); return; }
+    if (!selected || (!id && projectStatus(selected) === 'cancelled')) { flash('請選擇有效項目後再分派人員（已取消項目不可分派）。'); return; }
     editingAssignment = id;
     const item = id ? task(id) : null;
     const available = staff.filter(member => member.active || (item && member.id === item.staff));
@@ -684,7 +685,7 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
   el('save-assignment').onclick = () => {
     const existing = editingAssignment ? task(editingAssignment) : null;
     const selected = project(selectedProject);
-    if (!selected || (!existing && !isActive(selected))) { el('assignment-error').textContent = '項目已完成或取消，不能新增分派。'; return; }
+    if (!selected || (!existing && projectStatus(selected) === 'cancelled')) { el('assignment-error').textContent = '項目已取消，不能新增分派。'; return; }
     if (existing?.verified || existing?.payment) { el('assignment-error').textContent = '已核實或已付款的工作紀錄不可修改。'; return; }
     const rateValue = Number(el('rate').value);
     const rows = getShiftRows();
@@ -728,7 +729,7 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
   function renderWhatsApp() {
     const item = task(waId), member = person(item.staff), event = project(item.project);
     const roleNote = item.role === '球證'
-      ? '\n注意：著橙色球證衣，做足動作，保持專業形象'
+      ? '\n衣著：橙色球證服 長褲'
       : (item.role === '紀錄台' || item.role === '記錄員')
         ? '\n注意：帶備Buzzer'
         : '';
@@ -771,6 +772,19 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
     el('event-refs').value = item.refs;
     el('event-table').value = item.table;
     el('event-error').textContent = ''; el('event-editor').hidden = false; el('event-name').focus();
+  }
+  function deleteAssignment(id) {
+    const item = task(id);
+    if (!item) return;
+    if (item.verified || item.payment) { flash('已核實或已付款的分派紀錄不能刪除。'); return; }
+    const member = person(item.staff);
+    const label = (member ? member.name : '此工作人員') + '（' + date(item.start) + ' ' + item.start.slice(11) + '–' + item.end.slice(11) + '）';
+    if (!confirm('確定要刪除 ' + label + ' 的分派紀錄嗎？')) return;
+    const index = assignments.findIndex(a => a.id === id);
+    if (index !== -1) assignments.splice(index, 1);
+    if (editingAssignment === id) { editingAssignment = null; el('assignment-editor').hidden = true; }
+    if (waId === id) { waId = null; el('wa-preview').hidden = true; }
+    renderAll(); scheduleSave(true); flash('分派紀錄已刪除。');
   }
   function deleteProject(id) {
     const item = project(id);
@@ -835,7 +849,7 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
     const member = person(item.staff);
     if (!member.phone) { flash('請先填寫工作人員的 WhatsApp 電話。'); return; }
     const phone = member.phone.replace(/[^\d]/g, '');
-    const text = '你於 '+date(item.start)+' '+item.start.slice(11)+' 至 '+date(item.end)+' '+item.end.slice(11)+' 的車馬費已付款。\n\n金額：'+money(amount(item))+'\n付款日期：'+date(item.payment.date);
+    const text = '你於 '+date(item.start)+' '+item.start.slice(11)+' 至 '+date(item.end)+' '+item.end.slice(11)+' 的車馬費已付款。\n\n時數統計：'+hours(duration(item))+'\n金額：'+money(amount(item))+'\n付款日期：'+date(item.payment.date);
     try {
       navigator.clipboard.writeText(text);
       flash('訊息已複製，開啟 WhatsApp 後直接貼上發送。');
@@ -854,6 +868,7 @@ body { margin: 16px; -webkit-text-size-adjust: 100%; }
       renderAll(); el('project-select').focus();
     }
     if (button.dataset.editAssignment) openAssignment(button.dataset.editAssignment);
+    if (button.dataset.deleteAssignment) deleteAssignment(button.dataset.deleteAssignment);
     if (button.dataset.editStaff) openStaff(button.dataset.editStaff);
     if (button.dataset.editProject) openEditProject(button.dataset.editProject);
     if (button.dataset.deleteProject) deleteProject(button.dataset.deleteProject);
